@@ -85,31 +85,34 @@ function scene(){const P=(x,y,r,t,h)=>gear(x,y,r,t,h);return `<svg viewBox="0 0 
 <path d="M0 206H360M0 223H360M0 240H360" stroke="#a37b52"/><path d="M0 190H360" stroke="#8f6a45"/>
 <g class="hs" data-o="fenster" tabindex="0" role="button" aria-label="Fenster"><rect class="hl" x="12" y="24" width="82" height="96" rx="3"/><rect x="18" y="30" width="70" height="84" fill="#9cbac4"/><rect x="18" y="84" width="70" height="30" fill="#e3b27a" opacity=".6"/><path d="M53 30v84M18 72h70" stroke="#6b4f2f" stroke-width="4"/><rect x="16" y="28" width="74" height="88" fill="none" stroke="#6b4f2f" stroke-width="4"/><text class="lab" x="53" y="134">Fenster</text></g>
 <g class="hs" data-o="tafel" tabindex="0" role="button" aria-label="Tafel"><rect class="hl" x="100" y="16" width="110" height="72" rx="3"/><rect x="105" y="22" width="100" height="62" fill="#35524a" stroke="#7a5a35" stroke-width="4"/><text class="chalk" x="155" y="50">3 → ?</text><path d="M122 64h66" stroke="#f3efe2" stroke-width="1.5" stroke-dasharray="4 3" opacity=".7"/><text class="lab" x="155" y="100">Tafel</text></g>
-<g class="hs" data-o="funk" tabindex="0" role="button" aria-label="Funkgerät"><rect class="hl" x="212" y="62" width="58" height="48" rx="3"/><rect x="212" y="104" width="54" height="4" fill="#6b4f2f"/><rect x="219" y="86" width="40" height="18" rx="3" fill="#b5483a"/><circle cx="232" cy="95" r="4" fill="#f1e3c4"/><circle cx="246" cy="95" r="4" fill="#f1e3c4"/><path d="M252 86l9-18" stroke="#444" stroke-width="2"/><text class="lab" x="250" y="122">Funkgerät</text></g>
+<g class="hs" data-o="funk" tabindex="0" role="button" aria-label="Funkgerät"><rect class="hl" x="212" y="62" width="58" height="48" rx="3"/><rect x="212" y="104" width="54" height="4" fill="#6b4f2f"/><rect x="219" y="86" width="40" height="18" rx="3" fill="#b5483a"/><circle cx="232" cy="95" r="4" fill="#f1e3c4"/><circle cx="246" cy="95" r="4" fill="#f1e3c4"/><path d="M252 86l9-18" stroke="#444" stroke-width="2"/><text class="lab" x="241" y="124">Funkgerät</text></g>
 <g class="hs" data-o="tuer" tabindex="0" role="button" aria-label="Tür"><rect class="hl" x="266" y="36" width="78" height="158" rx="3"/><rect x="270" y="40" width="70" height="150" fill="#7b5a3a" stroke="#4e3820" stroke-width="2"/><rect x="278" y="50" width="54" height="60" fill="#6e4f33"/>${[0,1,2,3].map(k=>`<circle id="b${k}" cx="285" cy="${124+k*16}" r="5" fill="#a8402f" stroke="#3a2a18"/>`).join('')}<circle cx="327" cy="140" r="4" fill="#d6b25e"/><text class="lab" x="305" y="206">Tür</text></g>
 <g class="hs" data-o="zettel" tabindex="0" role="button" aria-label="Zettel auf dem Schreibtisch"><rect class="hl" x="10" y="140" width="124" height="76" rx="3"/><rect x="12" y="160" width="118" height="8" fill="#6b4f2f"/><rect x="18" y="168" width="6" height="44" fill="#5a4026"/><rect x="118" y="168" width="6" height="44" fill="#5a4026"/><g transform="rotate(-5 59 155)"><rect x="44" y="149" width="30" height="12" fill="#fffaf0" stroke="#cbbf9f"/><path d="M48 153h22M48 157h16" stroke="#9a8f78"/></g><text class="lab" x="72" y="228">Zettel</text></g>
 <g class="hs" data-o="maschine" tabindex="0" role="button" aria-label="Maschine"><rect class="hl" x="136" y="112" width="132" height="106" rx="3"/><ellipse cx="200" cy="216" rx="62" ry="6" fill="#000" opacity=".15"/><polygon points="170,140 230,140 214,118 186,118" fill="#8aa6aa" stroke="#3f5a5f" stroke-width="2"/><rect x="142" y="140" width="116" height="72" rx="8" fill="#6f8d92" stroke="#3f5a5f" stroke-width="2"/><rect x="188" y="148" width="60" height="16" rx="3" fill="#1d2b2e"/><text x="218" y="160" font-family="monospace" font-size="11" fill="#f0b35a" text-anchor="middle">? → ?</text><polygon class="gs" points="${P(172,184,17,8,5)}" fill="#efe5d1" stroke="#8a7a5a"/><polygon class="gs" points="${P(222,188,11,6,4)}" fill="#efe5d1" stroke="#8a7a5a" style="animation-direction:reverse"/><text class="lab" x="200" y="238">Maschine</text></g></svg>`}
 $('#sc').innerHTML=scene();
 
+const ORRIN=['Plus. Eine Aufwärmübung. Ich bin gerade erst aufgewacht, sei nachsichtig.','Nicht schlecht. Der Letzte, der hier saß, hat dafür drei Tage gebraucht.','Zwei Schritte hintereinander. Ilse hat auch immer erst das eine getan, dann das andere.','Mein letzter Riegel. Ich hätte nicht gedacht, dass du das schaffst.'];
+const AFTER=['Der erste Riegel springt auf. In der Ecke der Tafel steht jetzt eine Zeile in Kreide, die vorher nicht da war.','Der zweite Riegel springt auf. Im Haus gegenüber geht ein Licht an. Jemand steht am Fenster.','Der dritte Riegel springt auf. Das Funkgerät summt leise, obwohl du es nicht berührt hast.'];
+const INTRO=['<p style="margin-top:0">Regen. Die Tür der Werkstatt in der Lindenstraße 7 steht einen Spalt offen, drinnen brennt Licht.</p><p style="margin-bottom:0">Hier wohnt und arbeitet die Erfinderin Ilse Morgenstern. Seit drei Tagen hat sie niemand mehr gesehen.</p>','<p style="margin-top:0">Du bist drei Schritte drin, da fällt die Tür ins Schloss. Vier Riegel schieben sich vor.</p><p style="margin-bottom:0">In der Mitte des Raums geht ein Licht an der Maschine an. Auf ihrem kleinen Bildschirm steht: <b style="color:var(--amber)">„Hallo. Ich bin Orrin. Ich bin das Schloss.“</b></p>','<p style="margin-top:0"><b style="color:var(--amber)">„Ich öffne mich nur für jemanden, der versteht, wie ich denke. Wirf eine Zahl hinein, ich gebe eine andere zurück. Immer nach derselben Regel. Findest du sie, öffnet sich ein Riegel.“</b></p><p style="margin-bottom:0">Schau dich um. Ilse hat Spuren hinterlassen.</p>'];
 let G;
-function newGame(){G={view:'intro',obj:null,roomMsg:'',i:0,R:[0,1,2,3].map(k=>({...mk(k),inputs:[],seen:[],preds:[],wrong:0,solved:false,phase:'explore',msg:'',shown:[],firstHintAt:null,probe:null,t0:Date.now(),nFirst:null,lastIn:null,lastOut:null,target:null,firstAns:null,note:'',taf:0,zet:0,fun:0,deko:0}))};render()}
+function newGame(){G={pg:0,view:'intro',obj:null,roomMsg:'',i:0,R:[0,1,2,3].map(k=>({...mk(k),inputs:[],seen:[],preds:[],wrong:0,solved:false,phase:'explore',msg:'',shown:[],firstHintAt:null,probe:null,t0:Date.now(),nFirst:null,lastIn:null,lastOut:null,target:null,firstAns:null,note:'',taf:0,zet:0,fun:0,deko:0}))};render()}
 const R=()=>G.R[G.i];
 function spin(){const m=$('#mc');m.classList.remove('go');void m.offsetWidth;m.classList.add('go')}
 function objHtml(o,r){
  const t=(s,b)=>'<p class="sub">'+s+'</p>'+b,btn=(a,l)=>'<button class="pri" data-a="'+a+'">'+l+'</button>';
  if(o=='zettel'){
-  if(!r.inputs.length)return t('Zettel','<p style="margin:0">Die Schrift ist verblasst. Vielleicht wird sie lesbar, wenn du die Maschine zuerst ausprobiert hast.</p>');
+  if(!r.inputs.length)return t('Zettel','<p style="margin:0">Ilses Handschrift, hastig hingekritzelt, aber im Halbdunkel kaum zu lesen. Vielleicht erkennst du mehr, wenn du Orrin zuerst ausprobiert hast.</p>');
   const sh=[0,1].filter(l=>r.shown.includes(l)),more=sh.length<2;
-  return t('Zettel der Erfinderin',(sh.length?sh.map(l=>'<p class="hint">'+hintTxt(r,l)+'</p>').join(''):'<p>Ein Zettel mit Notizen, halb unter Staub.</p>')+(more?btn('zet',sh.length?'Weiterlesen':'Zettel lesen'):''))}
+  return t('Ilses Notizen',(sh.length?sh.map(l=>'<p class="hint">'+hintTxt(r,l)+'</p>').join(''):'<p>Zettel, Pfeile, durchgestrichene Zahlen. Ilse hat Orrin schon einmal ausprobiert.</p>')+(more?btn('zet',sh.length?'Weiterlesen':'Zettel lesen'):''))}
  if(o=='funk'){
-  if(!r.inputs.length)return t('Funkgerät','<p style="margin:0">Nur Rauschen. Vielleicht meldet sich jemand, wenn du die Maschine zuerst ausprobiert hast.</p>');
-  return t('Funkgerät',r.shown.includes(2)?'<p class="hint">Die Erfinderin knistert: „'+hintTxt(r,2)+'“</p>':'<p>Das Gerät knackt. Auf Kanal 1 liegt eine Nachricht für dich.</p>'+btn('fun','Funkspruch abhören'))}
+  if(!r.inputs.length)return t('Funkgerät','<p style="margin:0">Nur Rauschen. Vielleicht meldet sich jemand, wenn du Orrin zuerst ausprobiert hast.</p>');
+  return t('Funkgerät',r.shown.includes(2)?'<p class="hint">Ilses Stimme, leise und verzerrt: „'+hintTxt(r,2)+'“</p>':'<p>Das Gerät knackt. Eine Stimme, weit weg: „Hörst du mich?“</p>'+btn('fun','Zuhören'))}
  if(o=='tafel'){
   if(!r.seen.length)return t('Tafel','<p style="margin:0">Die Tafel ist leer. Hier kannst du später deine Versuche ordnen.</p>');
   const rows=[...r.seen].sort((a,b)=>a.i-b.i).map(x=>'<tr><td>'+x.i+'</td><td>'+x.o+'</td><td>'+(x.o-x.i)+'</td></tr>').join('');
-  return t('Tafel','<p style="margin-top:0">Deine Versuche, nach EIN geordnet.</p><table><tr><th>EIN</th><th>AUS</th><th>AUS − EIN</th></tr>'+rows+'</table>')}
- if(o=='fenster')return t('Fenster','<p style="margin:0">Draußen regnet es. In der Scheibe spiegelt sich die Maschine, als würde sie dich beobachten.</p>');
- return t('Tür','<p style="margin:0">Vier Riegel, '+G.i+' davon offen. Sie hängen alle an der Maschine in der Mitte.</p>')}
+  return t('Tafel',(G.i>=1?'<p class="hint">In der Ecke, in Kreide: „Vertrau der Maschine nicht. Aber hör ihr zu. — I.“</p>':'')+'<p style="margin-top:0">Deine Versuche, nach EIN geordnet.</p><table><tr><th>EIN</th><th>AUS</th><th>AUS − EIN</th></tr>'+rows+'</table>')}
+ if(o=='fenster')return t('Fenster',(G.i>=2?'<p style="margin:0">Gegenüber steht jemand am Fenster und schaut herüber. Als du winkst, geht das Licht aus.</p>':'<p style="margin:0">Draußen regnet es. In der Scheibe spiegelt sich die Maschine, als würde sie dich beobachten.</p>'));
+ return t('Tür','<p style="margin:0">Vier Riegel, '+G.i+' davon offen. Kein Schlüsselloch. Das Schloss ist Orrin.</p>')}
 function render(){
  const r=R(),pn=$('#pn'),v=G.view;
  if(v=='machine'&&r.phase=='done'&&!r.tend)r.tend=(Date.now()-r.t0)/1000;
@@ -117,21 +120,22 @@ function render(){
  $('#mc').hidden=v!='machine';$('#sc').hidden=!(v=='room'||v=='obj'||v=='intro');
  for(let k=0;k<N;k++)$('#b'+k).setAttribute('fill',k<G.i?'#3a9a6b':'#a8402f');
  if(v=='intro'){
-  pn.innerHTML='<h1>Die Zahlenmaschine</h1><p class="sub">Eingesperrt in der Werkstatt</p><div class="card"><p style="margin-top:0">Du suchst Schutz vor dem Regen und stolperst in eine verlassene Werkstatt. Hinter dir fällt die Tür ins Schloss.</p><p>Vier Riegel halten sie zu, und alle vier hängen an der Maschine in der Mitte. Die Erfinderin hat nie aufgeschrieben, wie sie rechnet.</p><p style="margin-bottom:0">Finde heraus, nach welcher Regel die Maschine rechnet. Schau dich im Raum um, vielleicht hilft dir etwas. Das dauert etwa 5 Minuten. Am Ende zeige ich dir, wie du vorgegangen bist.</p></div><button class="pri" data-a="start" style="width:100%">Werkstatt betreten</button><p style="font-size:13px;color:var(--mute)">Es wird nichts gespeichert oder verschickt. Alles bleibt auf deinem Gerät.</p>';return}
+  const last=G.pg==2;pn.innerHTML='<h1>Orrin</h1><p class="sub">Kapitel 1 · Die Werkstatt</p><div class="card">'+INTRO[G.pg]+'</div><button class="pri" data-a="'+(last?'start':'pg')+'" style="width:100%">'+(last?'Werkstatt erkunden':'Weiter')+'</button>'+(last?'<p style="font-size:13px;color:var(--mute)">Etwa 5 Minuten. Es wird nichts gespeichert oder verschickt, alles bleibt auf deinem Gerät.</p>':'');return}
  if(v=='profile'){profile();return}
+ if(v=='ending'){$('#mc').hidden=true;$('#sc').hidden=true;pn.innerHTML='<p class="sub">Ende von Kapitel 1</p><div class="card"><p style="margin-top:0">Der vierte Riegel springt auf. Die Tür schwingt auf, aber draußen ist keine Lindenstraße. Eine Wendeltreppe führt nach unten, ins Dunkle.</p><p>Das Funkgerät knackt. Ilses Stimme, ganz nah: <b style="color:var(--teal)">„Du hast Orrin zugehört. Gut. Komm herunter. Ich erkläre dir alles. Aber lass das Licht an, wir sind nicht allein.“</b></p><p style="margin-bottom:0">Auf Orrins Bildschirm erscheint eine neue Zeile: <b style="color:var(--amber)">7 → ?</b></p></div><button class="pri" data-a="profile" style="width:100%">Dein Logbuch ansehen</button>';return}
  if(v=='room'||v=='obj'){
   pn.innerHTML=v=='room'?'<p class="msg">'+(G.roomMsg||'Du stehst in der Werkstatt. Tippe auf Gegenstände. Die Maschine in der Mitte ist das Rätsel.')+'</p><p style="color:var(--mute);font-size:14px">Riegel offen: '+G.i+' von '+N+'</p>':'<div class="card">'+objHtml(G.obj,r)+'</div>';return}
  $('#vin').textContent=r.lastIn??'?';$('#vout').textContent=r.lastOut??'?';
  const chips='<div class="log">'+r.seen.map(s=>'<span class="chip'+(s.t?' x':'')+'">'+s.i+' → '+s.o+'</span>').join('')+'</div>';
  const inp=(ph,btn,a)=>'<div class="row"><input id="num" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="'+ph+'" autocomplete="off"><button class="pri" data-a="'+a+'">'+btn+'</button></div>';
- let h='<p class="sub">Maschine '+(G.i+1)+' von '+N+'</p>';
+ let h='<p class="sub">Orrin · Riegel '+(G.i+1)+' von '+N+'</p>';
  if(r.phase=='explore'){
-  h+='<p class="msg">'+(r.msg||'Wirf eine Zahl hinein und beobachte, was herauskommt.')+'</p>'+chips+(r.inputs.length<10?inp('1–99','Hineinwerfen','drop'):'')+
+  h+='<p class="msg">'+(r.msg||'Orrin wartet. Wirf eine Zahl hinein und beobachte, was zurückkommt.')+'</p>'+chips+(r.inputs.length<10?inp('1–99','Hineinwerfen','drop'):'')+
   '<div class="row2"><button data-a="room">← Zurück in den Raum</button><button data-a="know"'+(r.inputs.length<2?' disabled':'')+'>Ich glaube, ich weiß es</button></div>'}
- else if(r.phase=='predict')h+='<p class="msg">Prüfung: Ich werfe die <b style="color:var(--amber)">'+r.target+'</b> hinein. Was kommt heraus?</p>'+chips+inp('Deine Antwort','Antworten','ans');
- else if(r.phase=='sure')h+='<p class="msg">Richtig. Bist du dir sicher?</p><div class="row2"><button class="pri" data-a="stay">Ja, sicher</button><button data-a="change">Ich ändere sie</button></div>';
+ else if(r.phase=='predict')h+='<p class="msg">Orrin: „Und wenn ich die <b style="color:var(--amber)">'+r.target+'</b> hineinwerfe? Was kommt heraus?“</p>'+chips+inp('Deine Antwort','Antworten','ans');
+ else if(r.phase=='sure')h+='<p class="msg">Orrin: „Hm. Bist du dir sicher?“</p><div class="row2"><button class="pri" data-a="stay">Ja, sicher</button><button data-a="change">Ich ändere sie</button></div>';
  else if(r.phase=='flip')h+='<p class="msg">Okay. Was ist deine neue Antwort?</p>'+inp('Neue Antwort','Antworten','flipans');
- else{const last=G.i==N-1;h+='<div class="card"><p style="margin:0">'+(r.solved?'Stimmt. ':'Knifflig. ')+'Die Maschine rechnet: <b style="color:var(--amber)">'+r.txt+'</b></p>'+(r.note?'<p style="margin:8px 0 0;color:var(--mute);font-size:15px">'+r.note+'</p>':'')+'</div><button class="pri" data-a="next" style="width:100%">'+(last?'Tür öffnen':'Ein Riegel springt auf')+'</button>'}
+ else{const last=G.i==N-1;h+='<div class="card"><p style="margin:0">'+(r.solved?'Stimmt. ':'Knifflig, aber Orrin verrät es dir. ')+'Orrin rechnet: <b style="color:var(--amber)">'+r.txt+'</b></p><p style="margin:8px 0 0">Orrin: „'+ORRIN[G.i]+'“</p>'+(r.note?'<p style="margin:8px 0 0;color:var(--mute);font-size:15px">'+r.note+'</p>':'')+'</div><button class="pri" data-a="next" style="width:100%">'+(last?'Die Tür öffnet sich':'Ein Riegel springt auf')+'</button>'}
  pn.innerHTML=h;const n=$('#num');if(n&&matchMedia('(hover:hover)').matches)n.focus();
 }
 const val=()=>{const s=$('#num').value.trim();return /^\d{1,3}$/.test(s)?+s:null};
@@ -139,7 +143,9 @@ function startPredict(){const r=R();if(r.nFirst===null)r.nFirst=r.inputs.length;
  const used=new Set([...r.inputs,...r.preds.map(p=>p.x)]);let x;do{x=11+Math.random()*30|0}while(used.has(x));
  r.target=x;r.lastIn=x;r.lastOut=null;r.phase='predict';r.msg='';render()}
 const act={
+ pg(){G.pg++;render()},
  start(){G.view='room';render()},
+ profile(){G.view='profile';render();scrollTo(0,0)},
  room(){G.view='room';G.roomMsg='';render()},
  zet(){const r=R();hint(r,[0,1].find(l=>!r.shown.includes(l)));r.zet++;render()},
  fun(){const r=R();hint(r,2);r.fun++;render()},
@@ -160,7 +166,7 @@ const act={
   r.probe=v===r.firstAns?'stay':'flip';
   if(r.probe=='flip')r.note='Deine erste Antwort war richtig. Die Frage war ein Test, ob du dir traust, nicht ob du recht hast.';
   r.phase='done';render()},
- next(){if(G.i==N-1)G.view='profile';else{G.i++;G.view='room';G.roomMsg='Ein Riegel springt auf. Noch '+(N-G.i)+' bis zur Freiheit.'}render();scrollTo(0,0)},
+ next(){if(G.i==N-1)G.view='ending';else{G.i++;G.view='room';G.roomMsg=AFTER[G.i-1]}render();scrollTo(0,0)},
  again(){newGame();scrollTo(0,0)}
 };
 const obj=o=>{const r=R();if(o=='maschine'){G.view='machine'}else{G.view='obj';G.obj=o;if(o=='tafel'&&r.seen.length)r.taf++;if(o=='fenster')r.deko++}render()};
@@ -191,14 +197,17 @@ function profile(){
  else if(flip==0){t3='Du bleibst bei deiner Antwort';d3='Als ich nachgefragt habe, bist du bei richtigen Antworten geblieben.'}
  else if(stay==0){t3='Nachfragen verunsichert dich';d3='Bei richtigen Antworten hast du nach „Bist du sicher?" geändert. Oft hilft es, sich zu fragen: Woran würde ich merken, dass ich falsch liege?'}
  else{t3='Mal so, mal so';d3='Bei „Bist du sicher?" bist du manchmal geblieben und manchmal gewechselt.'}
+ const adv=['<b>Vorgehen:</b> '+(v.plan>=3?'Ordnen hilft diesem Kind offenbar. Beim Lernen Material anbieten, das Ordnen erlaubt (Tabelle, Karteikarten). Gilt auch für Vokabeln oder Jahreszahlen.':v.schnell>=3?'Vermutungen ausdrücklich willkommen heißen und dann gemeinsam prüfen: „Woran würdest du merken, dass es nicht stimmt?“ Das passt auch zu Aufsatz und Leseverständnis.':v.probier>=3?'Ein Ordnungswerkzeug anbieten, etwa eine Tabelle, und ausprobieren, ob es hilft. Ordnung lässt sich üben. Passt für jedes Fach, in dem man Muster sucht.':'Beobachten, in welchen Situationen welcher Stil auftritt, bevor man etwas festlegt.'),
+ '<b>Hilfe:</b> '+(h.none>=3?'Hilfe als normales Werkzeug zeigen, nicht als Scheitern, und in Stufen anbieten: erst eine Frage, dann ein Hinweis, zuletzt die Lösung.':h.early>=2?'Eine kleine Frist vereinbaren („3 Minuten allein, dann helfe ich“) und Hilfe in Stufen geben statt gleich die Lösung.':h.late>=2?'Das Muster „erst selbst, dann fragen“ benennen und loben. Es lässt sich auf jedes Fach übertragen.':'Mehr Beobachtung nötig, bevor man etwas ableitet.'),
+ '<b>Vertrauen:</b> '+(pr.length<2?'Zu wenig beobachtet für eine Anregung.':stay==0?'Bei Nachfragen („Bist du sicher?“) lieber nach dem Weg fragen („Wie hast du das gemerkt?“), damit Nachfragen nicht als Zweifel ankommt.':flip==0?'Das Kind bleibt bei richtigen Antworten. Auch bei falschen Antworten lohnt die Frage: „Woran könnte man erkennen, dass es nicht stimmt?“':'Nachfragen mit „Wie bist du darauf gekommen?“ verbinden, damit Antworten nicht nur aus Unsicherheit wechseln.')];
  const dim=(k,t,d,e)=>'<div class="dim"><div class="k">'+k+'</div><div class="t">'+t+'</div><div>'+d+'</div><div class="e">'+e+'</div></div>';
  const rows=A.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+r.txt+'</td><td>'+r.nFirst+' Versuche vor 1. Tipp</td><td>Hinweis '+r.shown.length+(r.shown.length?' (ab Versuch '+r.firstHintAt+')':'')+'</td><td>'+(r.probe||'–')+'</td><td>'+(r.solved?'gelöst':'offen')+'</td><td>'+Math.round(r.tend||0)+' s</td></tr>').join('');
- $('#pn').innerHTML='<p class="sub">Die Tür springt auf · Dein Entdeckerprofil</p><h2>So gehst du an Unbekanntes ran</h2><div class="card" style="margin-top:14px">'+
+ $('#pn').innerHTML='<p class="sub">Dein Logbuch · Entdeckerprofil</p><h2>So gehst du an Unbekanntes ran</h2><div class="card" style="margin-top:14px">'+
   dim('Vorgehen',t1,d1,'Ordentlich '+v.plan+' · schnell '+v.schnell+' · ungeordnet '+v.probier+' (Runden)')+
   dim('Hilfe',t2,d2,'Ohne Hinweis '+h.none+' · früh '+h.early+' · nach Festfahren '+h.late+' · höchste Stufe '+hmax+' von 3 · Zettel '+sm('zet')+'× · Funkgerät '+sm('fun')+'× · Tafel '+sm('taf')+'×')+
   dim('Vertrauen',t3,d3,'Frage kam '+pr.length+'× · geblieben '+stay+' · gewechselt '+flip)+'</div>'+
   '<div class="note">Das ist eine Beobachtung aus wenigen Minuten, keine Diagnose. Gelöst: '+solved+' von '+N+'. Morgen, mit anderen Aufgaben oder anderer Laune, kann es anders aussehen. Es sagt nichts über Begabung. Kein Stil ist besser, aber es hilft, den eigenen zu kennen.</div>'+
-  '<details><summary>Beobachtete Daten anzeigen</summary><table>'+rows+'</table></details><button class="pri" data-a="again" style="width:100%">Noch einmal spielen</button>'}
+  '<details><summary>Für Eltern und Erwachsene: Anregungen zum Ausprobieren</summary><p>'+adv.join('</p><p>')+'</p><p>Das sind Anregungen aus einem Spiel von wenigen Minuten, keine gesicherten Aussagen über das Kind und keine wissenschaftlich geprüften Empfehlungen. Wenn etwas passt, probiert es aus und schaut, was sich tut.</p></details><details><summary>Beobachtete Daten anzeigen</summary><table>'+rows+'</table></details><p style="color:var(--mute);font-size:14px">Das war Kapitel 1 eines Prototyps. Kapitel 2 („7 → ?“) gibt es noch nicht.</p><button class="pri" data-a="again" style="width:100%">Noch einmal spielen</button>'}
 newGame();
 </script>
 </body>
