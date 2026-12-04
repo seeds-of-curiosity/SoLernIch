@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0d12">
+<title>Die Zahlenmaschine</title>
+<style>
+:root{--bg:#0a0d12;--panel:#111821;--line:#26323f;--text:#e9e5db;--mute:#8a94a3;--amber:#f0b35a;--teal:#5ad1c0;--red:#e0765a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#1b2a33 0,transparent 60%),radial-gradient(ellipse at 50% 120%,#2a1d12 0,transparent 55%),var(--bg)}
+#app{max-width:560px;margin:0 auto;padding:16px 16px 48px}
+#hd{display:flex;justify-content:space-between;align-items:center;padding:6px 0 14px;font-size:12px;letter-spacing:.22em;color:var(--mute)}
+.dots{display:flex;gap:8px}.dots i{width:10px;height:10px;border-radius:50%;border:1px solid var(--mute)}
+.dots i.d{background:var(--amber);border-color:var(--amber)}.dots i.c{border-color:var(--amber);box-shadow:0 0 8px var(--amber)}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;margin:0 0 8px}
+h1{font-size:34px;letter-spacing:.02em}h2{font-size:26px}
+.sub{color:var(--amber);font-size:13px;letter-spacing:.18em;text-transform:uppercase;margin:0 0 10px}
+#mc[hidden]{display:none}
+#mc{display:flex;align-items:center;justify-content:center;gap:0;margin:4px 0 18px}
+.win{width:92px;height:76px;border:1px solid var(--line);border-radius:8px;background:#0c1117;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:34px}
+.win small{font:10px system-ui;letter-spacing:.2em;color:var(--mute);margin-bottom:2px}
+.win.in b{color:var(--amber);text-shadow:0 0 12px #f0b35a88}.win.out b{color:var(--teal);text-shadow:0 0 12px #5ad1c088}
+.pipe{flex:1;height:2px;background:linear-gradient(90deg,var(--line),var(--amber),var(--line));min-width:10px;opacity:.6}
+svg{width:150px;height:96px;flex:none}.g{fill:#1a232d;stroke:#4a5a6b;stroke-width:1.5}.g2{stroke:var(--amber)}
+.ga{transform-origin:62px 46px;animation:sp 40s linear infinite}.gb{transform-origin:112px 66px;animation:sp 40s linear infinite reverse}
+#mc.go .ga,#mc.go .gb{animation-duration:1.2s}
+#mc.go .out b{animation:pl 1s}
+@keyframes sp{to{transform:rotate(360deg)}}@keyframes pl{0%{opacity:0;transform:scale(.6)}60%{opacity:1;transform:scale(1.15)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 14px}
+.msg{margin:0 0 12px;min-height:28px}
+.log{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.chip{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;padding:3px 9px;border:1px solid var(--line);border-radius:6px;background:#0c1117}
+.chip.x{border-style:dashed;color:var(--mute)}
+.row{display:flex;gap:8px;margin:0 0 10px}
+input{flex:1;min-width:0;font:24px ui-monospace,Menlo,Consolas,monospace;text-align:center;padding:10px;border-radius:8px;border:1px solid var(--line);background:#0c1117;color:var(--amber)}
+input:focus{outline:2px solid var(--amber);outline-offset:1px}
+button{font:inherit;padding:11px 16px;border-radius:8px;border:1px solid var(--line);background:#18212b;color:var(--text);cursor:pointer;touch-action:manipulation}
+button:hover:not(:disabled){border-color:var(--amber)}button:disabled{opacity:.35;cursor:default}
+button.pri{background:var(--amber);color:#1a1205;border-color:var(--amber);font-weight:600}
+.row2{display:flex;gap:8px;flex-wrap:wrap}.row2 button{flex:1;min-width:140px}
+.hint{color:var(--teal);font-size:15px;margin:0 0 6px;padding-left:12px;border-left:2px solid var(--teal)}
+.dim{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.dim:first-child{border:0;padding:0;margin:0}
+.dim .k{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.dim .t{font-family:Georgia,serif;font-size:20px;color:var(--amber);margin:2px 0}
+.dim .e{font-size:13px;color:var(--mute);margin-top:4px}
+.note{border:1px dashed var(--mute);border-radius:12px;padding:14px;font-size:15px;color:var(--mute)}
+details{margin:14px 0;font-size:13px;color:var(--mute)}table{border-collapse:collapse;width:100%;margin-top:8px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;font-weight:400}
+@media(prefers-reduced-motion:reduce){.ga,.gb{animation:none!important}}
+@media(max-width:380px){.win{width:74px;font-size:28px}svg{width:110px}}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="hd"></div>
+<div id="mc"><div class="win in"><small>EIN</small><b id="vin">?</b></div><div class="pipe"></div>
+<svg viewBox="0 0 150 96" aria-hidden="true"><g class="ga"><polygon id="g1" class="g g2"/><circle cx="62" cy="46" r="7" fill="#0a0d12" stroke="#4a5a6b"/></g><g class="gb"><polygon id="g2" class="g"/><circle cx="112" cy="66" r="5" fill="#0a0d12" stroke="#4a5a6b"/></g></svg>
+<div class="pipe"></div><div class="win out"><small>AUS</small><b id="vout">?</b></div></div>
+<div id="pn"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s),pick=a=>a[Math.random()*a.length|0],N=4;
+function gear(cx,cy,r,t,h){let p=[];for(let i=0;i<t*4;i++){const a=i/(t*4)*2*Math.PI,q=(i%4==1||i%4==2)?r+h:r;p.push((cx+q*Math.cos(a)).toFixed(1)+','+(cy+q*Math.sin(a)).toFixed(1))}return p.join(' ')}
+$('#g1').setAttribute('points',gear(62,46,28,10,7));$('#g2').setAttribute('points',gear(112,66,17,7,5));
+
+function mk(k){
+ if(k==0){const a=pick([5,6,7,8,9]);return{f:n=>n+a,txt:'+ '+a,kind:'add'}}
+ if(k==1){const m=pick([3,4,6]);return{f:n=>n*m,txt:'× '+m,kind:'mul'}}
+ if(k==2){const m=pick([2,3]),a=pick([1,2,3]);return{f:n=>n*m+a,txt:'× '+m+', dann + '+a,kind:'two'}}
+ const m=pick([3,4]),a=pick([1,2]);return{f:n=>n*m-a,txt:'× '+m+', dann − '+a,kind:'two'}}
+const HINT={add:'Die Maschine macht nur eine Rechnung, und zwar ein Plus.',mul:'Die Maschine macht nur eine Rechnung, und zwar ein Mal.',two:'Zwei Rechnungen nacheinander: erst malnehmen, dann etwas dazu- oder wegzählen.'};
+const hintTxt=(r,i)=>i==0?'Schau dir die Zeilen an: Wie weit liegen EIN und AUS auseinander? Bleibt das gleich?':i==1?'Wirf zwei Zahlen direkt hintereinander hinein, zum Beispiel 5 und 6. Um wie viel springt das Ergebnis?':HINT[r.kind];
+
+let G;
+function newGame(){G={screen:'intro',i:0,R:[0,1,2,3].map(k=>({...mk(k),inputs:[],seen:[],preds:[],wrong:0,solved:false,phase:'explore',msg:'',hintN:0,firstHintAt:null,probe:null,t0:Date.now(),nFirst:null,lastIn:null,lastOut:null,target:null,firstAns:null,note:''}))};render()}
+const R=()=>G.R[G.i];
+function spin(){const m=$('#mc');m.classList.remove('go');void m.offsetWidth;m.classList.add('go')}
+function render(){
+ const r=R(),pn=$('#pn');if(G.screen=='round'&&r.phase=='done'&&!r.tend)r.tend=(Date.now()-r.t0)/1000;
+ $('#hd').innerHTML='<span>DIE ZAHLENMASCHINE</span><span class="dots">'+G.R.map((x,j)=>'<i class="'+(G.screen=='profile'||j<G.i?'d':j==G.i&&G.screen=='round'?'c':'')+'"></i>').join('')+'</span>';
+ $('#mc').hidden=G.screen=='profile';
+ if(G.screen=='intro'){$('#vin').textContent='?';$('#vout').textContent='?';
+  pn.innerHTML='<h1>Die Zahlenmaschine</h1><p class="sub">Ein Rätsel in vier Teilen</p><div class="card"><p style="margin-top:0">Im Keller steht eine alte Maschine. Du wirfst eine Zahl hinein, sie wirft eine andere aus. Immer nach derselben Regel.</p><p>Deine Aufgabe: die Regel herausfinden. Es gibt vier Maschinen. Das dauert etwa 4 Minuten.</p><p style="margin-bottom:0">Am Ende zeige ich dir, wie du vorgegangen bist.</p></div><button class="pri" data-a="start" style="width:100%">Maschine starten</button><p style="font-size:13px;color:var(--mute)">Es wird nichts gespeichert oder verschickt. Alles bleibt auf deinem Gerät.</p>';return}
+ if(G.screen=='profile'){profile();return}
+ $('#vin').textContent=r.lastIn??'?';$('#vout').textContent=r.lastOut??'?';
+ const hints=Array.from({length:r.hintN},(_,i)=>'<p class="hint">'+hintTxt(r,i)+'</p>').join('');
+ const chips='<div class="log">'+r.seen.map(s=>'<span class="chip'+(s.t?' x':'')+'">'+s.i+' → '+s.o+'</span>').join('')+'</div>';
+ const inp=(ph,btn,a)=>'<div class="row"><input id="num" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="'+ph+'" autocomplete="off"><button class="pri" data-a="'+a+'">'+btn+'</button></div>';
+ let h='<p class="sub">Maschine '+(G.i+1)+' von '+N+'</p>';
+ if(r.phase=='explore'){
+  h+='<p class="msg">'+(r.msg||'Wirf eine Zahl hinein und beobachte, was herauskommt.')+'</p>'+chips+(r.inputs.length<10?inp('1–99','Hineinwerfen','drop'):'')+hints+
+  '<div class="row2"><button data-a="know"'+(r.inputs.length<2?' disabled':'')+'>Ich glaube, ich weiß es</button><button data-a="hint"'+(r.hintN>=3?' disabled':'')+'>Hinweis ('+r.hintN+'/3)</button></div>'}
+ else if(r.phase=='predict')h+='<p class="msg">Prüfung: Ich werfe die <b style="color:var(--amber)">'+r.target+'</b> hinein. Was kommt heraus?</p>'+chips+inp('Deine Antwort','Antworten','ans');
+ else if(r.phase=='sure')h+='<p class="msg">Richtig. Bist du dir sicher?</p><div class="row2"><button class="pri" data-a="stay">Ja, sicher</button><button data-a="change">Ich ändere sie</button></div>';
+ else if(r.phase=='flip')h+='<p class="msg">Okay. Was ist deine neue Antwort?</p>'+inp('Neue Antwort','Antworten','flipans');
+ else{const last=G.i==N-1;h+='<div class="card"><p style="margin:0">'+(r.solved?'Stimmt. ':'Knifflig. ')+'Die Maschine rechnet: <b style="color:var(--amber)">'+r.txt+'</b></p>'+(r.note?'<p style="margin:8px 0 0;color:var(--mute);font-size:15px">'+r.note+'</p>':'')+'</div><button class="pri" data-a="next" style="width:100%">'+(last?'Mein Profil ansehen':'Nächste Maschine')+'</button>'}
+ pn.innerHTML=h;const n=$('#num');if(n&&matchMedia('(hover:hover)').matches)n.focus();
+}
+const val=()=>{const s=$('#num').value.trim();return /^\d{1,3}$/.test(s)?+s:null};
+function startPredict(){const r=R();if(r.nFirst===null)r.nFirst=r.inputs.length;
+ const used=new Set([...r.inputs,...r.preds.map(p=>p.x)]);let x;do{x=11+Math.random()*30|0}while(used.has(x));
+ r.target=x;r.lastIn=x;r.lastOut=null;r.phase='predict';r.msg='';render()}
+const act={
+ start(){G.screen='round';render()},
+ drop(){const r=R(),n=val();if(n===null||n<1||n>99){r.msg='Eine ganze Zahl von 1 bis 99, bitte.';return render()}
+  if(r.inputs.includes(n)){r.msg='Die hast du schon: '+n+' → '+r.f(n);return render()}
+  r.inputs.push(n);r.seen.push({i:n,o:r.f(n)});r.lastIn=n;r.lastOut=r.f(n);r.msg='';spin();
+  if(r.inputs.length>=10){r.msg='Genug Daten. Jetzt bist du dran.';return startPredict()}render()},
+ know(){startPredict()},
+ hint(){const r=R();if(r.hintN<3){if(r.firstHintAt===null)r.firstHintAt=r.inputs.length;r.hintN++}render()},
+ ans(){const r=R(),v=val();if(v===null){return}
+  const ok=v===r.f(r.target),first=r.preds.length==0;r.preds.push({x:r.target,v,ok});r.lastOut=r.f(r.target);spin();
+  if(ok){r.solved=true;if(first){r.firstAns=v;r.phase='sure'}else r.phase='done';return render()}
+  r.wrong++;r.seen.push({i:r.target,o:r.f(r.target),t:1});
+  if(r.wrong>=3){r.phase='done';return render()}
+  r.msg='Nein, bei '+r.target+' kommt '+r.f(r.target)+' heraus. Probier weiter oder hol dir einen Hinweis.';r.phase='explore';render()},
+ stay(){const r=R();r.probe='stay';r.phase='done';render()},
+ change(){R().phase='flip';render()},
+ flipans(){const r=R(),v=val();if(v===null)return;
+  r.probe=v===r.firstAns?'stay':'flip';
+  if(r.probe=='flip')r.note='Deine erste Antwort war richtig. Die Frage war ein Test, ob du dir traust, nicht ob du recht hast.';
+  r.phase='done';render()},
+ next(){if(G.i==N-1){G.screen='profile'}else G.i++;render();scrollTo(0,0)},
+ again(){newGame();scrollTo(0,0)}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act[b.dataset.a]()});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='num'){const b=document.querySelector('button.pri');b&&b.click()}});
+
+// ---- Auswertung ----
+const sys=a=>{if(a.length<3)return false;const d=a.slice(1).map((v,i)=>v-a[i]);return d.every(x=>x===d[0])||d.every(x=>Math.abs(x)<=3)};
+const vor=r=>r.nFirst<=2?'schnell':sys(r.inputs.slice(0,r.nFirst))?'plan':'probier';
+const hil=r=>!r.hintN?'none':r.firstHintAt<3?'early':'late';
+function profile(){
+ const A=G.R,c=(f,k)=>A.filter(r=>f(r)==k).length;
+ const v={plan:c(vor,'plan'),schnell:c(vor,'schnell'),probier:c(vor,'probier')};
+ const h={none:c(hil,'none'),early:c(hil,'early'),late:c(hil,'late')},hmax=Math.max(...A.map(r=>r.hintN));
+ const pr=A.filter(r=>r.probe),stay=pr.filter(r=>r.probe=='stay').length,flip=pr.length-stay,solved=A.filter(r=>r.solved).length;
+ let d1,t1;
+ if(v.plan>=3){t1='Du gehst ordentlich vor';d1='Zahlen der Reihe nach, erst ein Muster suchen, dann raten. Das kostet manchmal einen Versuch mehr, spart aber Fehlschüsse.'}
+ else if(v.schnell>=3){t1='Du legst dich früh fest';d1='Du bildest schnell eine Vermutung und prüfst sie. Das ist flott. Wenn die Vermutung falsch ist, hast du wenig Daten zum Umdenken.'}
+ else if(v.probier>=3){t1='Du probierst breit aus';d1='Du springst zwischen Zahlen und schaust, was passiert. Das findet manchmal überraschende Muster. Ohne Ordnung geht aber auch Information verloren.'}
+ else{t1='Mal so, mal so';d1='In vier Runden hat sich kein fester Stil gezeigt. Das ist normal und eine Auskunft für sich.'}
+ let d2,t2;
+ if(h.none>=3){t2='Du knobelst erst allein';d2='Du hast die Hinweise kaum gebraucht. Du lässt dir Zeit, selbst auf die Lösung zu kommen.'}
+ else if(h.early>=2){t2='Du holst dir früh Unterstützung';d2='Du hast Hinweise genommen, bevor du viel ausprobiert hattest. Das spart Zeit und ist kein Schwächezeichen: Es kommt darauf an, ob du dann auch mitdenkst.'}
+ else if(h.late>=2){t2='Du holst Hilfe, wenn du feststeckst';d2='Du probierst erst selbst und nimmst einen Hinweis, wenn es hakt. Das ist eine gute Mischung.'}
+ else{t2='Mal so, mal so';d2='Beim Hilfeholen hat sich kein fester Stil gezeigt.'}
+ let d3,t3;
+ if(pr.length<2){t3='Dazu habe ich zu wenig gesehen';d3='Die Frage „Bist du sicher?" kam nur '+pr.length+'-mal, weil deine erste Antwort oft nicht gleich gestimmt hat. Eine einzelne Beobachtung sagt nichts.'}
+ else if(flip==0){t3='Du bleibst bei deiner Antwort';d3='Als ich nachgefragt habe, bist du bei richtigen Antworten geblieben.'}
+ else if(stay==0){t3='Nachfragen verunsichert dich';d3='Bei richtigen Antworten hast du nach „Bist du sicher?" geändert. Oft hilft es, sich zu fragen: Woran würde ich merken, dass ich falsch liege?'}
+ else{t3='Mal so, mal so';d3='Bei „Bist du sicher?" bist du manchmal geblieben und manchmal gewechselt.'}
+ const dim=(k,t,d,e)=>'<div class="dim"><div class="k">'+k+'</div><div class="t">'+t+'</div><div>'+d+'</div><div class="e">'+e+'</div></div>';
+ const rows=A.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+r.txt+'</td><td>'+r.nFirst+' Versuche vor 1. Tipp</td><td>Hinweis '+r.hintN+(r.hintN?' (ab Versuch '+r.firstHintAt+')':'')+'</td><td>'+(r.probe||'–')+'</td><td>'+(r.solved?'gelöst':'offen')+'</td><td>'+Math.round(r.tend||0)+' s</td></tr>').join('');
+ $('#pn').innerHTML='<p class="sub">Dein Entdeckerprofil</p><h2>So gehst du an Unbekanntes ran</h2><div class="card" style="margin-top:14px">'+
+  dim('Vorgehen',t1,d1,'Ordentlich '+v.plan+' · schnell '+v.schnell+' · ungeordnet '+v.probier+' (Runden)')+
+  dim('Hilfe',t2,d2,'Ohne Hinweis '+h.none+' · früh '+h.early+' · nach Festfahren '+h.late+' · höchste Stufe '+hmax+' von 3')+
+  dim('Vertrauen',t3,d3,'Frage kam '+pr.length+'× · geblieben '+stay+' · gewechselt '+flip)+'</div>'+
+  '<div class="note">Das ist eine Beobachtung aus wenigen Minuten, keine Diagnose. Gelöst: '+solved+' von '+N+'. Morgen, mit anderen Aufgaben oder anderer Laune, kann es anders aussehen. Es sagt nichts über Begabung. Kein Stil ist besser, aber es hilft, den eigenen zu kennen.</div>'+
+  '<details><summary>Beobachtete Daten anzeigen</summary><table>'+rows+'</table></details><button class="pri" data-a="again" style="width:100%">Noch einmal spielen</button>'}
+newGame();
+</script>
+</body>
+</html>
