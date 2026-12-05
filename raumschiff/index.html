@@ -36,6 +36,8 @@ button{font:inherit;padding:11px 14px;border-radius:10px;border:1px solid var(--
 button:hover:not(:disabled){border-color:var(--teal)}button:disabled{opacity:.4;cursor:default}
 button.pri{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:600}
 button.big{width:100%;padding:16px;font-size:19px}
+/* Weiter-Knöpfe: deutlicher Pfeil nach rechts */
+button:is([data-a=wJury],[data-a=wCryo],[data-a=toBrief],[data-a=rStep],[data-a=bLook],[data-a=toScene1],[data-a=toKlappe],[data-a=toJump],[data-a=toUebers],[data-a=sEnd],[data-a=closeOv])::after{content:"→";display:inline-block;margin-left:.5em;font-weight:800;transform:scale(1.25)}
 .things{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:0 0 12px}
 .things button{padding:7px 1px;font-size:11px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:3px}
 .things button span{font-size:19px;line-height:1}
@@ -140,7 +142,7 @@ const CFG={
  uebersPairs:[[2,4],[3,6]],   // Übersetzer zeigt dieselben Paare als Zahlen
  uebersQ:[5,4,1],             // Szene Übersetzer: neue Zahl oben, dann kleiner
  stallMs:60000,               // Stillstand: nach so viel Ruhe fragt ein Partner einmal (nur wenn das Kind da ist)
- awayMs:90000,                // Abwesenheit: so lange gar keine Eingabe → grau, "Noch dabei?"
+ awayMs:180000,               // Abwesenheit: so lange gar keine Eingabe → grau, "Noch dabei?"
  presentMs:45000,             // Maus/Touch in dieser Zeit = Kind ist da
  steineGaps:[4,12,20],          // Fios Steine: Lücken, die das Kind füllt
  steineSmall:[4],             // Fios Steine, kleinere Stufe: nur diese Lücke offen, die anderen zugedeckt
