@@ -23,8 +23,13 @@ h1,h2{font-weight:700;letter-spacing:.01em;margin:0 0 6px}h1{font-size:30px}h2{f
 @media(min-width:500px){#sv svg{max-height:56vh}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 12px}
 .card p:first-child{margin-top:0}.card p:last-child{margin-bottom:0}
-.say{border-left:3px solid var(--teal);padding-left:10px;margin:8px 0}.say b{color:var(--teal)}
-.say.adult{border-color:var(--coral)}.say.adult b{color:var(--coral)}
+.say{display:flex;gap:8px;align-items:flex-start;margin:10px 0}
+.say .av{flex:none;width:30px;height:30px;border-radius:50%;color:#fff;font:700 14px/30px system-ui,sans-serif;text-align:center;margin-top:2px}
+.say .bb{position:relative;background:#eef4f5;border:1px solid #d6e0e3;border-radius:4px 16px 16px 16px;padding:6px 12px 8px}
+.say .bb::before{content:"";position:absolute;left:-7px;top:8px;border:6px solid transparent;border-right-color:#d6e0e3;border-left:0}
+.say .bb.ad{background:#fbefea;border-color:#efd3c8}.say .bb.ad::before{border-right-color:#efd3c8}
+.say .nm{display:block;font-size:12px;font-weight:700;letter-spacing:.04em}
+.msgs .say{margin:6px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.row>button{flex:1;min-width:130px}
 .col{display:flex;flex-direction:column;gap:8px;margin:8px 0}
 button{font:inherit;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;touch-action:manipulation}
@@ -119,7 +124,7 @@ const M=n=>rep('●',n,'m tok'),K=n=>rep('◆',n,'k tok');
 /* ===== Einstellungen: hier lassen sich Aufgaben und Schwellen leicht ändern ===== */
 const CFG={
  rule:n=>2*n,                 // Regel: verdoppeln
- echo:2,                      // Szene Scheibe: Fio klopft so oft, Kind klopft zurück (Probelauf, zählt nicht)
+ echo:2, echoTimes:2,                     // Szene Scheibe: Fio klopft so oft, Kind klopft zurück (Probelauf, zählt nicht)
  seq:[[1,2,3],[1,2]],         // Szene Scheibe: Klopfmuster, Stufe 0 und kleinere Stufe
  marbles:3,                   // so viele Murmeln hat das Team (Szene Klappe)
  klappeQ:[4,2,1],             // Szene Klappe: Frage-Stufen (oben → kleiner)
@@ -149,6 +154,7 @@ function noise(d,g,freq,q,when,f2){const a=ac();if(!a||!SND)return;const t=a.cur
 const SFX={
  me(){tone(150,.2,'sine',.4,0,70);noise(.05,.2,500,1)},
  fio(){tone(1046,.4,'sine',.12);tone(1568,.3,'sine',.05)},
+ rask(){tone(78,.3,'sine',.9,0,42);noise(.06,.9,700,1.1);noise(.18,.25,2600,4);tone(1760,.5,'sine',.035,.01);tone(2350,.4,'sine',.02,.01)},
  bang(){tone(110,.25,'sine',.5,0,50);noise(.12,.35,300,.8)},
  hiss(){noise(1.2,.12,3200,.7,0,500)},
  alarm(){for(let i=0;i<3;i++){tone(620,.22,'square',.035,i*.5);tone(460,.22,'square',.035,i*.5+.25)}},
@@ -236,10 +242,10 @@ const MIRA=(x,y)=>kid(x,y,'<path d="M-19 0c-2-18 8-24 19-24s21 6 19 24c-4-8-10-1
 const TAREK=(x,y)=>kid(x,y,'<path d="M-17-4c0-14 8-20 17-20s17 6 17 20c-5-6-10-8-17-8s-12 2-17 8z" fill="#1d1d1d"/>','#1f7a78',true,'TAREK');
 function kianSVG(x,y,plain){return `<g ${plain?'':'class="hs" data-o="kian" tabindex="0" role="button" aria-label="Kian fragen"'}><g transform="translate(${x} ${y})">
 <rect x="-9" y="62" width="7" height="44" rx="3" fill="#3b3f52"/><rect x="2" y="62" width="7" height="44" rx="3" fill="#3b3f52"/>
-<path d="M-17 66c0-30 6-40 17-40s17 10 17 40z" fill="#8a6fb0"/><path d="M-6 28q6 4 12 0" stroke="#e8f1f2" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M-9 34v30M9 34v30" stroke="#bff5ec" stroke-width="1.3" opacity=".8"/><circle cx="5" cy="42" r="2.4" fill="#9ff3e6" stroke="#fff" stroke-width=".8"/><circle cx="0" cy="14" r="12" fill="#b98663"/><path d="M-12 12c0-12 6-16 12-16s13 4 12 14c-4-6-8-7-12-7s-9 2-12 9z" fill="#4a3422"/>
+<path d="M-17 66c0-30 6-40 17-40s17 10 17 40z" fill="#d0823a"/><path d="M12 9l7-15" stroke="#1f2a30" stroke-width="2"/><circle cx="19" cy="-7" r="2.8" fill="#ff4d3a"/><path d="M-6 28q6 4 12 0" stroke="#e8f1f2" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M-9 34v30M9 34v30" stroke="#bff5ec" stroke-width="1.3" opacity=".8"/><circle cx="5" cy="42" r="2.4" fill="#9ff3e6" stroke="#fff" stroke-width=".8"/><circle cx="0" cy="14" r="12" fill="#b98663"/><path d="M-12 12c0-12 6-16 12-16s13 4 12 14c-4-6-8-7-12-7s-9 2-12 9z" fill="#4a3422"/>
 <path d="M-13 12a13 13 0 0 1 26 0" stroke="#1f2a30" stroke-width="2.5" fill="none"/><rect x="-15" y="10" width="5" height="8" rx="2" fill="#1f2a30"/></g>
-${plain?'':`<g class="bob"><circle cx="${x-18}" cy="${y-6}" r="11" fill="#fff" stroke="#1f7a78" stroke-width="2"/><text x="${x-18}" y="${y-1}" font-size="15" font-weight="700" fill="#1f7a78" text-anchor="middle">?</text></g>`}
-<text class="lab" x="${x}" y="${y+114}">KIAN</text></g>`}
+${plain?'':`<g><circle cx="${x-18}" cy="${y-6}" r="11" fill="#fff" stroke="#c86f1e" stroke-width="2"/><text x="${x-18}" y="${y-1}" font-size="15" font-weight="700" fill="#c86f1e" text-anchor="middle">?</text></g>`}
+<text class="lab" x="${x}" y="${y+114}">KIAN · FUNK</text></g>`}
 function raskFront(x,y){const L='stroke="#3b2f2a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"';
  /* Rask duckt sich unter den Rohren: Rücken rund, Kopf vorgebeugt, eine Hand stützt sich oben ab */
  return `<g transform="translate(${x} ${y})">
@@ -276,7 +282,7 @@ ${obj?`<g class="hs" data-o="handbuch" tabindex="0" role="button" aria-label="Bo
 <g class="hs" data-o="aufz" tabindex="0" role="button" aria-label="Bordaufzeichnung"><rect class="hl" x="10" y="90" width="68" height="62" rx="4"/><rect x="16" y="96" width="56" height="38" rx="4" fill="#1f2a30"/><path d="M38 106l12 8-12 8z" fill="#bfe9e1"/><rect x="40" y="134" width="8" height="8" fill="#9aa7ad"/><text class="lab" x="44" y="150">AUFZEICHNUNG</text></g>
 <g class="hs" data-o="kiste" tabindex="0" role="button" aria-label="Kiste mit Teilen"><rect class="hl" x="8" y="166" width="74" height="66" rx="4"/><path d="M14 196h62v32H14z" fill="#c9a16b" stroke="#8a6a3e"/><path d="M12 188h66v8H12z" fill="#d8b37f" stroke="#8a6a3e"/><path d="M14 210h62" stroke="#8a6a3e"/><text class="lab" x="45" y="182">KISTE</text></g>
 <g class="hs" data-o="tafel" tabindex="0" role="button" aria-label="Tafel"><rect class="hl" x="282" y="24" width="72" height="68" rx="4"/><rect x="286" y="28" width="64" height="46" rx="3" fill="#2f4a46" stroke="#9aa7ad" stroke-width="3"/><path d="M294 42h20M294 52h30M294 62h16" stroke="#e9efe9" stroke-width="2" opacity=".7"/><text class="lab" x="318" y="86">TAFEL</text></g>`:''}
-${kianSVG(326,118)}
+${G.kianGone?'':kianSVG(326,118)}
 ${k=='brief'?raskBack():''}
 <g class="hs" data-o="partner" role="button" aria-label="Mira und Tarek">${MIRA(44,256)}${TAREK(316,256)}</g>
 ${k=='klappe'?`<path d="M128 300c4-26 22-34 52-34s48 8 52 34z" fill="#d9a983"/><path d="M140 276q40-14 80 0" stroke="#c38f68" stroke-width="2" fill="none"/><g id="hand"></g>`:''}
@@ -325,7 +331,7 @@ async function playPattern(groups){
 function drawMine(){clear('mine');const n=G.kon.mine;for(let i=0;i<n;i++)dot('mine',180-(n-1)*7+i*14,156,'#3d6fb0',5)}
 function knock(){
  if(G.view!='kontakt'||G.busy||G.kon.phase=='done'||!myTurn())return;
- const k=G.kon;if(k.mine>=12)return;k.mine++;G.last=Date.now();sfx('me');drawMine();
+ const k=G.kon;if(k.mine>=12||Date.now()-(k.lastT||0)<90)return;k.lastT=Date.now();k.mine++;G.last=Date.now();sfx('me');drawMine();
  const x=180-(k.mine-1)*7+(k.mine-1)*14;$('#mine').insertAdjacentHTML('beforeend',`<circle class="rip" cx="${x}" cy="156" r="4" fill="none" stroke="#3d6fb0"/>`);render();
 }
 async function evalKnock(n,who){
@@ -333,6 +339,7 @@ async function evalKnock(n,who){
  if(!who){if(k.phase=='echo')ev('Probelauf');else access('own')}
  const finish=()=>{k.mine=0;drawMine()};
  if(k.phase=='echo'){
+  if(n==CFG.echo&&(k.echoN=(k.echoN||0)+1)<CFG.echoTimes){mood('happy');add(k,(who?who+' klopft zurück. ':'')+'Fio klatscht in die Hände.');finish();render();await wait(1500);add(k,'Fio klopft noch einmal dasselbe.');render();await playPattern([CFG.echo]);return afterTurn(who)}
   if(n==CFG.echo){mood('happy');add(k,(who?who+' klopft zurück. ':'')+'Fio klatscht in die Hände, die Punkte auf seiner Haut leuchten auf.');finish();k.phase='seq';render();await wait(2000);add(k,'Fio klopft noch einmal. Diesmal anders.');render();await playPattern(CFG.seq[0]);return afterTurn(who)}
   mood('tilt');add(k,'Fio legt den Kopf schief. Es klopft noch einmal.');render();await wait(900);finish();await playPattern([CFG.echo]);return afterTurn(who);
  }
@@ -477,7 +484,7 @@ const QA={
   ['Was, wenn ich es falsch mache?','Dann probierst du es nochmal. Nichts geht kaputt, und es gibt keine Eile.'],
   ['Darf ich Hilfe holen?','Klar. Mira und Tarek sind da, und mich kannst du jederzeit fragen. Tipp einfach auf mich.']],
  kontakt:[['Was soll ich hier tun?','Fio klopft. Hör hin und antworte ihm mit Klopfen.'],
-  ['Wie klopfe ich?','Tipp auf die Scheibe oder auf „Klopfen“. Wenn deine Antwort fertig ist, tippst du auf „Fertig“. Vorher kannst du wegwischen.'],
+  ['Wie klopfe ich?','Tipp auf die Scheibe oder auf „Klopfen“. Verklickt? Mit „Einen zurück“ nimmst du einen Klopfer weg. Wenn deine Antwort fertig ist, tippst du auf „Fertig“.'],
   ['Was heißt „Kleiner, bitte“?','Dann klopft Fio ein kürzeres Stück. Danach geht es wieder größer weiter.']],
  klappe:[['Was soll ich hier tun?','Erst ausprobieren: Murmeln in die Klappe, schauen, was zurückkommt. Wenn Fio auf die Scheibe malt, malst du daneben, wie viele zurückkommen würden.'],
   ['Wie lege ich Murmeln hinein?','Zieh eine Murmel aus der Hand in die Klappe oder tipp sie an. Dann tippst du auf die Klappe, um sie zu schließen. Mit „Murmeln zurücknehmen“ holst du sie wieder raus.'],
@@ -492,7 +499,7 @@ const thanks=()=>G.qn==1?'Danke für die Frage. ':G.qn==3?'Gut, dass du fragst. 
 /* ===== Dinge im Raum (Overlay) ===== */
 function open(o){if(!PUZ.includes(G.view))return;
  if(o=='partner'){if(!R().mode)return;G.ov='team';renderOv();return}
- if(o=='kian'){access('kian');G.qa='';G.ov='kian';renderOv();return}
+ if(o=='kian'){if(G.kianGone)return;access('kian');G.qa='';G.ov='kian';renderOv();return}
  if(o=='hatch'){if(G.kl.where.some(x=>x)&&myTurn())closeHatch();return}
  if(!['handbuch','aufz','kiste','tafel'].includes(o))return;
  access(o);G.ov=o;renderOv();if(o=='kiste'&&!G.kiste.open)setTimeout(()=>{const c=$('.crate');if(c){c.classList.add('open');G.kiste.open=true;sfx('creak')}},250)}
@@ -506,7 +513,8 @@ function tafelHTML(){
 const TEAMQ={kontakt:'Mir fällt auf, dass Fio jedes Mal ein bisschen anders klopft. Hörst du das auch?',klappe:'Mir fällt auf, dass da was gleich bleibt. Siehst du das auch?',uebers:'Mir fällt auf, dass da was gleich bleibt. Siehst du das auch?'};
 function renderOv(){
  const o=G.ov,ov=$('#ov');if(!o){ov.hidden=true;return}ov.hidden=false;let h='';const back='<button class="pri big" data-a="closeOv">Zurück zur Scheibe</button>';
- if(o=='kian'){const L=QA[G.k];h='<p class="sub">Kian · Funker der ASTER</p>'+say('Kian','„Welche Fragen könnte man hier haben?“')+(G.qa?'<p class="say"><b>Kian:</b> „'+G.qa+'“</p>':'')+'<div class="col">'+L.map((q,i)=>'<button data-a="ask" data-i="'+i+'">'+q[0]+'</button>').join('')+'</div>'+back}
+ if(o=='kian'){const L=QA[G.k];h='<p class="sub">Kian · Funker der ASTER</p>'+(G.qa?say('Kian','„'+G.qa+'“'):'')+'<div class="col">'+L.map((q,i)=>'<button data-a="ask" data-i="'+i+'">Kian fragen: '+q[0]+'</button>').join('')+'</div>'+back+'<button data-a="kGoAsk" style="width:100%;margin-top:8px">Kian wegschicken</button>'}
+ if(o=='kianGo')h=say('Kian','„Klar, dann geh ich ans Funkpult. Bei Fragen kann ich euch dann aber nicht mehr helfen. Passt das?“')+'<div class="col"><button data-a="kGo">Ja, wir machen allein weiter</button><button data-a="kStay">Nein, bleib da</button></div>';
  if(o=='team')h='<p class="sub">Mira und Tarek</p><div class="col"><button data-a="pTry">Probiert ihr mal einer</button><button data-a="pStuck">Ich steck fest. Überlegen wir zusammen?</button></div>'+back;
  if(o=='stuck1')h=say('Mira','„Wollen wir uns die Beispiele nochmal zusammen anschauen?“')+'<div class="col"><button class="pri" data-a="co1">Ja, zusammen anschauen</button><button data-a="coAlone">Nein, ich probier’s allein</button></div>';
  if(o=='stuck2')h='<p class="sub">Tafel · eure Versuche</p>'+tafelHTML()+say('Mira','„'+TEAMQ[G.k]+'“')+say('Tarek','„Und wie zeigen wir das Fio?“')+'<div class="col"><button class="pri" data-a="coSelf">Ich glaub, ich hab’s. Ich probier’s</button>'+(canSmall()?'<button data-a="coSmall">Noch nicht. Fragen wir Fio nach etwas Kleinerem</button>':'')+'<button data-a="coBack">Erst mal zurück</button></div>';
@@ -515,7 +523,7 @@ function renderOv(){
  if(o=='kiste'){const b=G.kiste,pc=(t,i,a)=>'<button class="pc'+(t=='s'?' s':'')+'" data-a="'+a+'" data-i="'+i+'" aria-label="'+(t=='s'?'Stein':'Murmel')+'"></button>';
   h='<p class="sub">Kiste mit Teilen</p><p class="hint" style="margin-top:0">Tipp ein Teil an, dann liegt es auf der Matte. Leg, stapel, teil, wie du willst.</p><div class="crate'+(b.open?' open':'')+'"><div class="lid"></div><div class="box">'+b.crate.map((t,i)=>pc(t,i,'kOut')).join('')+'</div></div><div class="mat">'+b.mat.map((t,i)=>pc(t,i,'kIn')).join('')+'</div>'+back}
  if(o=='tafel')h='<p class="sub">Tafel · eure Versuche</p>'+tafelHTML()+back;
- $('#ovc').innerHTML=h;speak($('#ovc'));
+ $('#ovc').innerHTML=bub(h);speak($('#ovc'));
 }
 
 /* ===== Stillstand und Abwesenheit ===== */
@@ -526,7 +534,7 @@ setInterval(()=>{if(!G||G.view=='log'||(G.view=='wake'&&G.wake==5)||document.hid
 setInterval(()=>{if(!G||!PUZ.includes(G.view)||G.ov||G.busy||document.hidden||!$('#away').hidden)return;const r=R();
  if(!r.mode||r.stallAsked||done())return;if(!TOUCH&&Date.now()-(G.seen||0)>CFG.presentMs)return;
  if(Date.now()-G.last>CFG.stallMs){r.stallAsked=true;ev('Stillstand');G.ov='stall';$('#ov').hidden=false;
-  $('#ovc').innerHTML='<p class="say"><b>'+(G.k=='klappe'?'Tarek':'Mira')+':</b> „Brauchst du noch Zeit, oder steckst du fest?“</p><div class="row"><button data-a="stZeit">Noch Zeit</button><button data-a="stFest">Stecke fest</button></div><button data-a="stNix" style="width:100%;margin-top:4px" class="hint">Weiter (keine Antwort)</button>';speak($('#ovc'))}},4000);
+  $('#ovc').innerHTML=bub('<p class="say"><b>'+(G.k=='klappe'?'Tarek':'Mira')+':</b> „Brauchst du noch Zeit, oder steckst du fest?“</p><div class="row"><button data-a="stZeit">Noch Zeit</button><button data-a="stFest">Stecke fest</button></div><button data-a="stNix" style="width:100%;margin-top:4px" class="hint">Weiter (keine Antwort)</button>');speak($('#ovc'))}},4000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G)G.seen=G.last=Date.now()});
 
 /* ===== Aktionen ===== */
@@ -555,7 +563,8 @@ const act={
  pStuck(){access('team');G.ov='stuck1';renderOv()},
  knock(){knock()},
  kDone(){const n=G.kon.mine;if(!n||G.busy)return;evalKnock(n)},
- kWipe(){G.kon.mine=0;sfx('wipe');drawMine();render()},
+ kUndo(){if(!G.kon.mine)return;G.kon.mine--;G.kon.corr=(G.kon.corr||0)+1;ev('einen Klopfer zurückgenommen');sfx('wipe');drawMine();render()},
+ kWipe(){G.kon.corr=(G.kon.corr||0)+1;ev('Klopfen weggewischt');G.kon.mine=0;sfx('wipe');drawMine();render()},
  replay(){access('replay');G.kon.mine=0;drawMine();playPattern(G.kon.phase=='echo'?[CFG.echo]:CFG.seq[R().lvl])},
  kSmall(){smaller();G.kon.msg='Fio klopft ein kürzeres Stück.';G.kon.mine=0;drawMine();playPattern(CFG.seq[R().lvl])},
  toKlappe(){go('klappe')},
@@ -572,6 +581,9 @@ const act={
  uSmall(){smaller();G.ue.msg='Fio tippt eine kleinere Frage.';render()},
  path(e){R().path=e.dataset.p;ev('Wie gewusst: '+e.dataset.p);go('end')},
  paper(e){G.paper=e.dataset.p;G.view='log';render();scrollTo(0,0)},
+ kGoAsk(){G.ov='kianGo';renderOv()},
+ kGo(){G.kianGone=true;ev('Kian weggeschickt');G.ov=null;renderOv();const k=$('[data-o="kian"]');if(k)k.remove();render()},
+ kStay(){ev('Kian doch behalten');G.ov=G.view=='brief'?null:'kian';renderOv()},
  closeOv(){G.ov=null;renderOv();G.last=Date.now()},
  kOut(e){const b=G.kiste;b.mat.push(b.crate.splice(+e.dataset.i,1)[0]);sfx('clack');renderOv()},
  kIn(e){const b=G.kiste;b.crate.push(b.mat.splice(+e.dataset.i,1)[0]);sfx('clack');renderOv()},
@@ -604,8 +616,11 @@ $('#ov').addEventListener('click',e=>{if(e.target.id=='ov'&&G.ov!='stall')act.cl
 function gangObj(o){if(!['bullauge','aushang','tuer'].includes(o))return;G.gang[o]=(G.gang[o]||0)+1;ev('Gang: '+o);if(o=='tuer')return act.toBrief();G.gmsg=o;render()}
 
 /* ===== Darstellung ===== */
+const AVC={Mira:'#3d6fb0',Tarek:'#1f7a78',Kian:'#c86f1e',Rask:'#c9603d'};
+function bub(h){const one=(n,t)=>'<span class="say"><span class="av" style="background:'+AVC[n]+'">'+n[0]+'</span><span class="bb'+(n=='Rask'?' ad':'')+'"><span class="nm" style="color:'+AVC[n]+'">'+n+'</span>'+t+'</span></span>';
+ return h.replace(/<p class="say(?: adult)?"><b>(Mira|Tarek|Kian|Rask):<\/b> ([\s\S]*?)<\/p>/g,(m,n,t)=>one(n,t)).replace(/<b>(Mira|Tarek|Kian|Rask):<\/b> („[^“]*“)/g,(m,n,t)=>one(n,t))}
 const say=(w,t,a)=>'<p class="say'+(a?' adult':'')+'"><b>'+w+':</b> '+t+'</p>';
-const things=()=>'<div class="things">'+[['handbuch','▥','Hand­buch'],['aufz','▶','Auf­zeich­nung'],['kiste','▦','Kiste'],['tafel','▤','Tafel'],['partner','☺','Mira & Tarek'],['kian','?','Kian']].map(t=>'<button data-a="th" data-o="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+'</button>').join('')+'</div>';
+const things=()=>'<div class="things">'+[['handbuch','▥','Hand­buch'],['aufz','▶','Auf­zeich­nung'],['kiste','▦','Kiste'],['tafel','▤','Tafel'],['partner','☺','Mira & Tarek'],['kian','?','Kian']].filter(t=>!(G.kianGone&&t[0]=='kian')).map(t=>'<button data-a="th" data-o="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+'</button>').join('')+'</div>';
 act.th=b=>open(b.dataset.o);
 const modeCard=()=>'<div class="card">'+say('Tarek','„Wie machen wir’s?“')+'<div class="col"><button data-a="mode" data-m="me">Ich fang an</button><button data-a="mode" data-m="watch">Fangt ihr an, ich schau erst</button><button data-a="mode" data-m="alt">Wir wechseln uns ab</button></div></div>';
 const watchBar=()=>R().mode=='altwait'?'<button class="pri big" data-a="pTry"'+(G.busy?' disabled':'')+'>Ja, ihr seid dran</button><div class="row"><button data-a="altMe"'+(G.busy?' disabled':'')+'>Ich mach noch weiter</button></div>':'<button class="pri big" data-a="myturn"'+(G.busy?' disabled':'')+'>Ich bin dran</button><div class="row"><button data-a="pTry"'+(G.busy?' disabled':'')+'>Noch einer von euch</button></div>';
@@ -625,17 +640,17 @@ function render(){
  }
  else if(v=='gang'){setSv('gang'+GIMG,GIMG?gangImgSVG():gangSVG());const gm={bullauge:'Draußen treibt die fremde Kapsel, mit einem Riss in der Seite. Klein. Kleiner als ein Auto.',aushang:'<b>QUARANTÄNE.</b> Unbekannte Bakterien möglich. Das Kind braucht mehr Wärme und einen anderen Luftdruck. Kein Zutritt, bis die Werte stimmen. Kontakt nur durch die Scheibe.'};
   h=(G.self?'<div class="card"><p>Der Gang ist schmal. Mira und Tarek sind schon da. Kommandantin Rask muss sich unter den Rohren ducken. Sie bleibt stehen.</p>'+say('Rask','„Gut, dass du da bist.“',1)+'<p>Mehr sagt sie nicht. Hinter ihr winkt ein Junge mit Kopfhörern.</p>'+say('Kian','„Ich bin Kian, ich mach hier den Funk. Ich hab Fios Klopfen als Erster gehört.“')+'<p>Am Ende des Gangs klopft es.</p></div>':'<div class="card"><p>Der Gang ist schmal. Mira und Tarek gähnen noch. Kommandantin Rask kommt euch entgegen und muss sich unter den Rohren ducken.</p>'+say('Rask','„Gut, dass ihr da seid. Wir kommen allein nicht weiter. Schaut ihr mit uns?“',1)+'<p>Hinter ihr winkt ein Junge mit Kopfhörern.</p>'+say('Kian','„Ich bin Kian, ich mach hier den Funk. Ich hab Fios Klopfen als Erster gehört.“')+'</div>')+(G.gmsg?'<div class="card">'+gm[G.gmsg]+'</div>':'<p class="hint">Tippe auf Dinge im Gang. Die Tür führt zur Scheibe.</p>')+'<button class="pri big" data-a="toBrief">Zur Scheibe</button><p class="hint" style="text-align:center"><button data-a="gImg">Test: '+(GIMG?'alten Gang zeigen':'neues Bild zeigen')+'</button></p>'}
- else if(v=='brief'){const fresh=setSv('brief',roomSVG('brief'));if(fresh){if(G.brief==1)mood('hide');if(G.brief>=1)$('#rask').classList.add('away');if(G.brief==0)setTimeout(()=>{for(let j=0;j<3;j++)setTimeout(()=>sfx('bang'),j*260);setTimeout(()=>{if(G.view=='brief'&&G.brief<2)mood('hide')},700)},900)}
+ else if(v=='brief'){const fresh=setSv('brief',roomSVG('brief'));if(fresh){if(G.brief==1)mood('hide');if(G.brief>=1)$('#rask').classList.add('away');if(G.brief==0)setTimeout(()=>{[0,330,660,1250,1580].forEach(t=>setTimeout(()=>sfx('rask'),t));setTimeout(()=>{if(G.view=='brief'&&G.brief<2)mood('hide')},1700)},900)}
   if(G.brief==0)h='<p class="sub">An der Scheibe</p><div class="card"><p>Rask steht an der Scheibe und klopft. Laut. Hinter dem Glas kauert etwas, ganz hinten in der Ecke.</p>'+say('Rask','„Seit drei Tagen geht das so. Bei uns kommt es nicht raus. Versucht ihr’s? Wir halten uns zurück.“',1)+'</div><button class="pri big" data-a="rStep">Weiter</button>';
   else if(G.brief==1)h='<p class="sub">An der Scheibe</p><div class="card"><p>Rask tritt zurück. Es ist still.</p>'+say('Mira','„Was machen wir anders als die Großen?“')+'</div><div class="col"><button data-a="hook" data-h="hinsetzen">Wir setzen uns hin, dann sind wir nicht so groß</button><button data-a="hook" data-h="Hand an die Scheibe">Hand an die Scheibe legen und warten</button><button data-a="hook" data-h="leise">Ganz leise sein</button></div>';
   else if(G.brief==2)h='<p class="sub">An der Scheibe</p><div class="card"><p>Eine Weile passiert nichts. Dann bewegt sich etwas. Ganz langsam kommt es nach vorn.</p></div><button class="pri big" data-a="bLook">Weiter</button>';
-  else{const L=QA.brief;h='<p class="sub">An der Scheibe</p><div class="card"><p>Große Augen. Weiche Fächer am Kopf. Auf seiner Haut leuchten kleine Punkte auf und verlöschen wieder.</p><p>Kian hockt sich neben euch.</p>'+say('Kian','„Ich weiß nicht, was es will. Ihr hört vielleicht, was wir überhören. Finden wir’s zusammen raus?“')+say('Kian','„Welche Fragen könnte man hier haben?“')+(G.qa?'<p class="say"><b>Kian:</b> „'+G.qa+'“</p>':'')+'</div><div class="col">'+L.map((q,i)=>'<button data-a="ask" data-i="'+i+'"'+(G.bq===i?' disabled':'')+'>'+q[0]+'</button>').join('')+'</div><button class="pri big" data-a="toScene1" style="margin-top:8px">Los geht’s</button>'}}
+  else{const L=QA.brief;h='<p class="sub">An der Scheibe</p><div class="card"><p>Große Augen. Weiche Fächer am Kopf. Auf seiner Haut leuchten kleine Punkte auf und verlöschen wieder.</p><p>Kian hockt sich neben euch.</p>'+say('Kian','„Ich weiß nicht, was es will. Ihr hört vielleicht, was wir überhören. Finden wir’s zusammen raus?“')+(G.kianGone?'<p>Kian geht zum Funkpult.</p>':G.qa?say('Kian','„'+G.qa+'“'):'')+'</div>'+(G.kianGone?'':'<div class="col">'+L.map((q,i)=>'<button data-a="ask" data-i="'+i+'"'+(G.bq===i?' disabled':'')+'>Kian fragen: '+q[0]+'</button>').join('')+'<button data-a="kGoAsk">Kian wegschicken</button></div>')+'<button class="pri big" data-a="toScene1" style="margin-top:8px">Los geht’s</button>'}}
  else if(v=='kontakt'){setSv('kontakt',roomSVG('kontakt'));const k=G.kon,r=R();
   h='<p class="sub">Szene 1 · Die Scheibe</p>';
   if(!r.mode)h+='<div class="card"><p>Fio sitzt jetzt ganz vorn an der Scheibe und hebt die Hand.</p></div>'+modeCard();
   else{h+=(G.pmsg?'<div class="card">'+G.pmsg+'</div>':'')+'<div class="card">'+msgs(k.msg,'Fio hebt die Hand und klopft.')+(G.busy?'<p class="hint">…</p>':k.phase!='done'&&myTurn()?'<p class="hint">Tipp auf die Scheibe, um zu klopfen. Mit „Fertig“ geht deine Antwort an Fio.</p>':'')+'</div>';
    if(k.phase!='done'){if(!myTurn())h+=watchBar();
-    else h+='<div class="row"><button class="big" data-a="knock"'+(G.busy?' disabled':'')+' style="flex:2">Klopfen</button><button class="pri big" data-a="kDone"'+(k.mine&&!G.busy?'':' disabled')+' style="flex:2">Fertig</button></div><div class="row"><button data-a="kWipe"'+(k.mine&&!G.busy?'':' disabled')+'>Wegwischen</button><button data-a="replay"'+(G.busy?' disabled':'')+'>Nochmal zeigen</button>'+(k.phase=='seq'&&r.lvl==0?'<button data-a="kSmall"'+(G.busy?' disabled':'')+'>Kleiner, bitte</button>':'')+'</div><div class="row"><button data-a="th" data-o="partner">Mira &amp; Tarek</button><button data-a="th" data-o="kian">Kian fragen</button></div>'+(canSkip()?'<button data-a="skip" style="width:100%">Erst mal weiter in der Geschichte</button>':'')}
+    else h+='<div class="row"><button class="big" data-a="knock"'+(G.busy?' disabled':'')+' style="flex:2">Klopfen</button><button class="pri big" data-a="kDone"'+(k.mine&&!G.busy?'':' disabled')+' style="flex:2">Fertig</button></div><div class="row"><button data-a="kUndo"'+(k.mine&&!G.busy?'':' disabled')+'>Einen zurück</button><button data-a="kWipe"'+(k.mine&&!G.busy?'':' disabled')+'>Alles wegwischen</button><button data-a="replay"'+(G.busy?' disabled':'')+'>Nochmal zeigen</button>'+(k.phase=='seq'&&r.lvl==0?'<button data-a="kSmall"'+(G.busy?' disabled':'')+'>Kleiner, bitte</button>':'')+'</div><div class="row"><button data-a="th" data-o="partner">Mira &amp; Tarek</button>'+(G.kianGone?'':'<button data-a="th" data-o="kian">Kian fragen</button>')+'</div>'+(canSkip()?'<button data-a="skip" style="width:100%">Erst mal weiter in der Geschichte</button>':'')}
    else h+='<div class="card">'+say('Mira','„Hat es uns gerade geantwortet?“')+say('Rask','„Wir haben geklopft. Zugehört haben wir nicht. Gut, dass wir euch haben.“',1)+'<p>Tarek nennt das Kind Fio, wegen des Geräuschs, das es macht.</p>'+say('Kian','„Du hast das Muster gehört, das uns entgangen ist. Unter der Scheibe ist eine Klappe für Proben. Was machen wir damit?“')+'</div><button class="pri big" data-a="toKlappe">Weiter</button>'}}
  else if(v=='klappe'){const fresh=setSv('klappe',roomSVG('klappe'));const c=G.kl,r=R();if(fresh){drawHand();drawLedge(c.out);drawQ()}
   h='<p class="sub">Szene 2 · Die Klappe</p>'+things();
@@ -664,7 +679,7 @@ function render(){
   else if(s.phase=='solved')h+=say('Tarek','„Unter dem Tuch bei der '+CFG.steineBonus+' ist noch was. Knobeln wir weiter?“')+'</div><div class="col"><button data-a="sBonus">Ja, weiterknobeln</button><button data-a="sSkipB">Das heben wir uns auf</button></div>';
   else h+=(s.phase=='away'?'':'<p>Zum Schluss baut Fio noch einen Turm, ganz an den Rand. Aus einem Stein, den keiner von euch kennt. Der Übersetzer schreibt darunter: 13.</p>'+say('Tarek','„Woher hat es den Stein?“')+say('Kian','„Vielleicht von zu Hause. Von seinen Geschwistern.“'))+'</div><button class="pri big" data-a="sEnd">Weiter</button>'}
  else if(v=='log'){setSv(null);h=logbuch()}
- pn.innerHTML=h;speak(pn);
+ pn.innerHTML=bub(h);speak(pn);
 }
 
 /* ===== Logbuch: Spiegel statt Note ===== */
@@ -691,6 +706,7 @@ function logbuch(){
  if(pl)dw.push(cnt(pl,'Erste Vermutung: Es kommt immer gleich viel dazu. Eine vernünftige Idee, bei zwei Murmeln stimmt sie sogar.'));
  const p=S.uebers.path;if(p)dw.push('<span class="once">Eigene Angabe des Kindes: „'+{doppelt:'Es ist immer doppelt so viel',nochmal:'Die Zahl noch einmal dazu',probiert:'Ausprobiert und gezählt',kiste:'Mit der Kiste gelegt',weissnicht:'Weiß ich nicht genau'}[p]+'“. Ein Hinweis, keine Messung.</span>');
  if(st2.choice=='steine'){const okN=CFG.steineGaps.filter(n=>st2.ok[n]).length;dw.push('<span class="once">Fios Steine: '+okN+' von '+CFG.steineGaps.length+' Lücken gefüllt'+(st2.help?(st2.asked?', nach eigener Bitte um eine kleinere Stufe':', mit einer kleineren Stufe'):'')+(st2.team?', mit Mira und Tarek überlegt':'')+'. Zusatzrätsel '+CFG.steineBonus+': '+(st2.ok[CFG.steineBonus]?'gelöst':st2.bonusSeen?'versucht':'nicht angefangen')+'. Hier steckt Verdoppeln in einer neuen Form (ein blauer Stein mehr).</span>')}
+ if(G.kon.corr)dw.push(cnt(G.kon.corr,'Hat beim Klopfen '+G.kon.corr+'-mal selbst korrigiert, bevor es die Antwort abschickte. Verklicker zählen nicht als Fehlversuch.'));
  const mine=G.kl.pairs.filter(x=>x.w=='du');dw.push(cnt(mine.length,'An der Klappe selbst ausprobiert: '+mine.length+'-mal'+(mine.length?' ('+new Set(mine.map(x=>x.i)).size+' verschiedene Mengen)':'')+'.'));
  const la=[];const wc=n(r=>r.watchChoice),me=n(r=>r.mode&&!r.watchChoice&&r.mode!='alt'),al=n(r=>r.mode=='alt');
  la.push(cnt(Math.max(wc,al,me>=2?2:me),'„Wie machen wir’s?“ In '+me+' von 3 Szenen selbst angefangen, in '+wc+' den anderen den Vortritt gelassen, in '+al+' abgewechselt. Vortritt lassen kann Vorsicht sein, Höflichkeit oder Lernen durch Zuschauen.'));
@@ -698,6 +714,7 @@ function logbuch(){
  const hb=n(r=>r.helpBeforeOwn.filter(x=>x!='team').length);if(hb)la.push(cnt(hb,'Hat in '+hb+' von 3 Szenen Dinge im Raum genutzt, bevor es selbst probierte.'));
  const kb=A.reduce((s,r)=>s+r.kianBefore,0),kd=A.reduce((s,r)=>s+r.kianDuring,0);
  la.push(G.qn?cnt(G.qn,'Hat Kian '+G.qn+' Frage'+(G.qn>1?'n':'')+' gestellt'+(kb+kd?' (Kian '+kb+'-mal vor dem ersten eigenen Versuch angesprochen, '+kd+'-mal mittendrin)':'')+'.'):'<span class="once">Hat Kian keine Frage gestellt.</span>');
+ if(G.kianGone)la.push('<span class="once">Hat Kian weggeschickt, obwohl er dann für Fragen nicht mehr da war. Einmalige Beobachtung.</span>');
  const tm=A.filter(r=>r.team).map(r=>r.team);if(tm.length)la.push(cnt(tm.length,'Gemeinsam mit Mira und Tarek überlegt: '+tm.join('; ')+'. Die Antwort danach hat das Kind selbst gegeben.'));
  const stl=A.filter(r=>r.stall).map(r=>'„'+r.stall+'“');if(stl.length)la.push(cnt(stl.length,'Auf die Frage „Noch Zeit oder steckst du fest?“ antwortete es: '+stl.join(', ')+'.'));
  const pa=[];const fc={};A.map(r=>r.access[0]).filter(Boolean).forEach(f=>fc[f]=(fc[f]||0)+1);
