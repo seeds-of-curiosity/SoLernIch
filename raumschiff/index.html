@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eef2f3">
+<title>Kontakt – Teil 1</title>
+<style>
+:root{--bg:#eef2f3;--panel:#fff;--line:#cfd8dc;--text:#1f2a30;--mute:#5f6f77;--teal:#1f7a78;--coral:#c9603d;--amber:#c98a2b;--blue:#3d6fb0}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;background:linear-gradient(#f6f8f9,#e3e9ec)}
+#app{max-width:600px;margin:0 auto;padding:12px 14px 48px}
+#hd{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0 10px;font-size:12px;letter-spacing:.2em;color:var(--mute)}
+.dots{display:flex;gap:7px}.dots i{width:9px;height:9px;border-radius:50%;border:1px solid var(--mute)}
+.dots i.d{background:var(--teal);border-color:var(--teal)}.dots i.c{border-color:var(--coral);box-shadow:0 0 0 3px #c9603d33}
+#hd button{font-size:12px;letter-spacing:.1em;padding:5px 10px}
+h1,h2{font-weight:700;letter-spacing:.01em;margin:0 0 6px}h1{font-size:30px}h2{font-size:23px}
+.sub{color:var(--coral);font-size:12px;letter-spacing:.18em;text-transform:uppercase;margin:0 0 8px}
+#sv svg{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--line);margin:0 0 12px;background:#e9eef0}
+#sv[hidden]{display:none}
+@media(min-width:500px){#sv svg{max-height:50vh}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 12px}
+.card p:first-child{margin-top:0}.card p:last-child{margin-bottom:0}
+.say{border-left:3px solid var(--teal);padding-left:10px;margin:8px 0}.say b{color:var(--teal)}
+.say.adult{border-color:var(--coral)}.say.adult b{color:var(--coral)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.row>button{flex:1;min-width:130px}
+button{font:inherit;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;touch-action:manipulation}
+button:hover:not(:disabled){border-color:var(--teal)}button:disabled{opacity:.4;cursor:default}
+button.pri{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:600}
+button.big{width:100%;padding:16px;font-size:19px}
+.things{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 12px}
+.things button{padding:8px 2px;font-size:12px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:3px}
+.things button span{font-size:20px;line-height:1}
+.m{color:var(--blue)}.k{color:var(--amber)}
+.tok{font-size:22px;letter-spacing:2px;line-height:1.3;word-break:break-all}
+.tray{min-height:34px;border:1px dashed var(--line);border-radius:8px;padding:4px 8px;margin:6px 0;background:#fafcfc}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}.pad button{padding:12px 0;font-size:20px}
+.disp{font:28px ui-monospace,Menlo,Consolas,monospace;background:#1f2a30;color:#bfe9e1;border-radius:10px;padding:10px 14px;margin:6px 0}
+.disp div{display:flex;justify-content:space-between;max-width:220px}
+.disp .q{color:#ffd48a}
+.ov{position:fixed;inset:0;background:#1f2a3088;display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.ov[hidden]{display:none}
+.ov .card{max-width:600px;width:100%;margin:0;border-radius:16px 16px 0 0;max-height:85vh;overflow:auto}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;font-weight:400;vertical-align:top}
+.dim{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.dim:first-child{border:0;padding:0;margin:0}
+.dim .t{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--coral)}
+.dim ul{margin:4px 0 0;padding-left:20px}.dim li{margin:3px 0}
+.dim .once{color:var(--mute);font-size:14px}
+.note{border:1px dashed var(--mute);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--mute);margin:0 0 12px}
+details{margin:12px 0;font-size:13px;color:var(--mute)}summary{cursor:pointer}
+.hint{font-size:14px;color:var(--mute)}
+.jury{background:#2f3e5c;color:#eef2f8;border-color:#2f3e5c}.jury .sub{color:#ffd48a}
+.alarm{background:#fbe9e4;border-color:#c9603d}
+.glass{font-size:44px;text-align:center;animation:hg 1.2s infinite alternate}@keyframes hg{to{transform:rotate(180deg)}}
+body.away #app{filter:grayscale(1);opacity:.45}
+#away{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:20}#away[hidden]{display:none}
+.things{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+/* SVG */
+.hs{cursor:pointer}.hs:hover .hl,.hs:focus .hl{stroke:var(--coral)}.hl{fill:transparent;stroke:transparent;stroke-width:2;stroke-dasharray:5 3}
+#fio{transition:transform .5s,opacity .5s;transform-box:fill-box;transform-origin:50% 100%}
+#fio.tilt{transform:rotate(-12deg)}#fio.hide{transform:translateY(60px);opacity:.15}
+#fio .tip{fill:#cfe3df;transition:fill .4s}#fio.happy .tip{fill:#ffd36b}
+#fio .mh{display:none}#fio.happy .mh{display:inline}#fio.happy .mn{display:none}
+#fio .hand{transition:transform .15s;transform-box:fill-box;transform-origin:50% 100%}#fio.knock .hand{transform:translateY(-6px) scale(1.1)}
+#fio.happy{animation:hop .6s}@keyframes hop{40%{transform:translateY(-10px)}}
+.lab{font:600 8px system-ui,sans-serif;fill:#4c5b62;text-anchor:middle;letter-spacing:.08em;pointer-events:none}
+.rip{animation:rip .6s forwards}@keyframes rip{from{r:4;opacity:.9}to{r:22;opacity:0}}
+.tw{opacity:0;animation:tw 5s infinite}@keyframes tw{0%,15%{opacity:0}25%,85%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#fio,#fio.happy{animation:none;transition:none}.tw{animation:none;opacity:1}}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="hd"></div>
+<div id="sv"></div>
+<div id="pn"></div>
+</div>
+<div id="away" hidden><div class="card" style="text-align:center;max-width:320px"><h2>Noch dabei?</h2><p class="hint">Das Spiel wartet. Nichts geht verloren.</p><button class="pri big" data-a="back">Ja, weiter</button></div></div>
+<div class="ov" id="ov" hidden><div class="card" id="ovc"></div></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const rep=(c,n,cls)=>'<span class="'+cls+'">'+Array(n).fill(c).join('')+'</span>';
+const M=n=>rep('●',n,'m tok'),K=n=>rep('◆',n,'k tok');
+
+/* ===== Einstellungen: hier lassen sich Aufgaben leicht ändern ===== */
+const CFG={
+ rule:n=>2*n,                 // Regel: verdoppeln
+ echo:2,                      // Szene Scheibe: Fio klopft so oft, Kind klopft zurück
+ seq:[[1,2,3],[1,2]],         // Szene Scheibe: Klopfmuster, Stufe 0 und kleinere Stufe
+ marbles:3,                   // so viele Murmeln hat das Team (Szene Klappe)
+ klappeQ:[4,2,1],             // Szene Klappe: Frage-Stufen (oben → kleiner)
+ uebersPairs:[[2,4],[3,6]],   // Übersetzer zeigt dieselben Paare als Zahlen
+ uebersQ:[5,4,1],             // Szene Übersetzer: neue Zahl oben, dann kleiner
+ stallMs:60000,               // Stillstand: nach so viel Ruhe fragt ein Partner einmal (nur wenn das Kind da ist)
+ awayMs:90000,                // Abwesenheit: so lange gar keine Eingabe (Maus, Touch, Taste) → grau, "Noch dabei?"
+ presentMs:45000,             // Maus/Touch in dieser Zeit = Kind ist da
+ cryoMs:3500                  // Sanduhr im Kryoschlaf
+};
+const SCENES=['wake','gang','kontakt','klappe','uebers','end'];
+const PUZ=['kontakt','klappe','uebers'];
+const NAMES={kontakt:'Scheibe',klappe:'Klappe',uebers:'Übersetzer'};
+const TH={handbuch:'Bordhandbuch',aufz:'Bordaufzeichnung',kiste:'Kiste',tafel:'Tafel',partner:'Mira und Tarek',own:'selbst probiert',smaller:'kleiner gebeten',replay:'nochmal zeigen lassen',kian:'Kian gefragt'};
+
+let G,S,TTS=false,lastSpoken='';
+function speak(el){if(!TTS||!window.speechSynthesis||!el)return;const c=el.cloneNode(true);c.querySelectorAll('button,.things,.pad,.disp,.tray,table,details,.sub').forEach(x=>x.remove());
+ const t=c.textContent.replace(/\s+/g,' ').trim();if(!t||t==lastSpoken)return;lastSpoken=t;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=.95;
+ const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('de'));if(v)u.voice=v;speechSynthesis.speak(u)}
+function rec(){return{own:0,access:[],partnerBeforeOwn:false,helpBeforeOwn:[],misses:0,lvl:0,lvlMiss:0,missThenOwn:0,missThenHelp:0,pend:false,wrong:[],safe:[],solvedTop:false,usedStairs:false,asked:0,auto:0,stall:null,stallAsked:false,skipped:false,path:null,pn:0,use:{}}}
+function newGame(){
+ G={view:'wake',wake:0,seen:Date.now(),start:null,gang:{},k:null,last:Date.now(),busy:false,ov:null,paper:null,log:[],
+  kon:{phase:'echo',n:0,mine:0,tm:null},
+  kl:{phase:'explore',inHatch:0,pairs:[],dots:0,last:null},
+  ue:{entry:''},kiste:{a:0,b:0}};
+ S={kontakt:rec(),klappe:rec(),uebers:rec()};
+ render();
+}
+const R=()=>S[G.k];
+function ev(t){G.log.push([Math.round((Date.now()-(G.t0||Date.now()))/1000),G.k||G.view,t])}
+function access(type){
+ const r=R();G.last=Date.now();if(!r)return;ev(type);
+ if(!r.access.includes(type))r.access.push(type);
+ if(type=='kian'){r.use.kian=(r.use.kian||0)+1;return}
+ if(type=='own'){r.own++;if(r.pend){r.missThenOwn++;r.pend=false}return}
+ r.use[type]=(r.use[type]||0)+1;
+ if(r.own==0){if(type=='partner')r.partnerBeforeOwn=true;else if(!r.helpBeforeOwn.includes(type))r.helpBeforeOwn.push(type)}
+ if(r.pend){r.missThenHelp++;r.pend=false}
+}
+/* Treppe runter / hoch: gemeinsam für alle Rätsel */
+function miss(guess,target){
+ const r=R();r.misses++;r.lvlMiss++;r.pend=true;
+ if(guess!=null&&r.lvl==0){const q=G.k=='klappe'?CFG.klappeQ[0]:CFG.uebersQ[0];
+  r.wrong.push(guess==q+2?'plus2':guess==q+3?'plus3':guess==q+1?'plus1':'anders')}
+ if(r.lvlMiss>=2&&r.lvl<levels().length-1){r.lvl++;r.lvlMiss=0;r.auto++;r.usedStairs=true;return 'down'}
+ return 'stay';
+}
+function hit(){const r=R();r.lvlMiss=0;
+ if(r.lvl==0){r.solvedTop=true;return 'top'}
+ r.safe.push(levels()[r.lvl]);r.lvl=0;return 'up'}
+function smaller(){const r=R();if(r.lvl>=levels().length-1)return;access('smaller');r.asked++;r.usedStairs=true;r.lvl++;r.lvlMiss=0}
+function levels(){return G.k=='kontakt'?CFG.seq:G.k=='klappe'?CFG.klappeQ:CFG.uebersQ}
+const canSkip=()=>R().misses>=5;
+const canSmall=()=>{const r=R();return G.k=='kontakt'?G.kon.phase=='seq'&&r.lvl==0:G.k=='klappe'?G.kl.phase=='ask'&&r.lvl<CFG.klappeQ.length-1:!G.ue.phase&&r.lvl<CFG.uebersQ.length-1};
+
+/* ===== SVG ===== */
+function fioSVG(){return `<g id="fio">
+<path d="M155 168c-4-22 0-40 25-42 25 2 29 20 25 42z" fill="#8fbfb6"/><path d="M166 168c-1-14 3-24 14-25 11 1 15 11 14 25z" fill="#b9dcd4"/>
+<path d="M168 92c-4-14-10-20-16-22M192 92c4-14 10-20 16-22" stroke="#6f9f96" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle class="tip" cx="151" cy="69" r="5"/><circle class="tip" cx="209" cy="69" r="5"/>
+<ellipse cx="180" cy="108" rx="34" ry="29" fill="#9fcac1"/>
+<ellipse cx="167" cy="106" rx="10" ry="13" fill="#1d2a33"/><ellipse cx="193" cy="106" rx="10" ry="13" fill="#1d2a33"/>
+<circle cx="170" cy="101" r="3.5" fill="#fff"/><circle cx="196" cy="101" r="3.5" fill="#fff"/><circle cx="165" cy="111" r="1.6" fill="#fff"/><circle cx="191" cy="111" r="1.6" fill="#fff"/>
+<path class="mn" d="M177 126q3 2 6 0" stroke="#3b5a55" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path class="mh" d="M174 124q6 7 12 0" stroke="#3b5a55" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+<g class="hand"><path d="M206 150c6-8 10-16 12-24" stroke="#8fbfb6" stroke-width="7" stroke-linecap="round" fill="none"/>
+<circle cx="219" cy="122" r="6" fill="#9fcac1"/><path d="M215 117l-2-5M219 116v-6M223 117l2-5" stroke="#9fcac1" stroke-width="3" stroke-linecap="round"/></g>
+</g>`}
+function kid(x,hair,body,flip){return `<g transform="translate(${x} 0)${flip?' scale(-1 1)':''}"><path d="M-30 262c0-26 12-36 30-36s30 10 30 36z" fill="${body}"/><circle cx="0" cy="214" r="17" fill="#c99a7a"/>${hair}</g>`}
+function roomSVG(k){
+ const obj=k!='kontakt';
+ return `<svg viewBox="0 0 360 260" role="img" aria-label="Raum vor der Quarantäne-Scheibe">
+<defs><linearGradient id="warm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7dcb8"/><stop offset="1" stop-color="#eeb488"/></linearGradient></defs>
+<rect width="360" height="260" fill="#e7ecee"/><rect y="206" width="360" height="54" fill="#cdd6da"/><path d="M0 206H360" stroke="#b5c1c6"/>
+<path d="M0 20H360M0 190H80M280 190H360" stroke="#d6dde0" stroke-width="2"/>
+<text class="lab" x="180" y="14">QUARANTÄNE · WÄRMER · ANDERER LUFTDRUCK</text>
+<g class="hs" data-o="glass" role="button" aria-label="Scheibe"><rect x="86" y="20" width="188" height="152" rx="24" fill="#9aa7ad"/>
+<rect x="93" y="27" width="174" height="138" rx="19" fill="url(#warm)"/>
+<g opacity=".25"><circle cx="120" cy="60" r="18" fill="#fff"/><circle cx="240" cy="140" r="24" fill="#fff"/></g>
+${fioSVG()}<g id="pat"></g><g id="fog"></g><g id="mine"></g>
+<path d="M100 40q10-8 22-10" stroke="#fff" stroke-opacity=".6" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+${k=='klappe'||k=='uebers'?`<rect x="150" y="174" width="60" height="22" rx="4" fill="#b7c3c8" stroke="#8b989e"/><rect x="156" y="179" width="48" height="12" rx="2" fill="#dfe6e9" id="hatch"/><text class="lab" x="180" y="204">KLAPPE</text>`:''}
+${k=='uebers'?`<rect x="214" y="176" width="44" height="26" rx="4" fill="#1f2a30"/><text x="236" y="193" fill="#bfe9e1" font-size="10" text-anchor="middle" font-family="monospace">2→4</text><text class="lab" x="236" y="210">ÜBERSETZER</text>`:''}
+${obj?`<g class="hs" data-o="handbuch" tabindex="0" role="button" aria-label="Bordhandbuch"><rect class="hl" x="10" y="26" width="68" height="56" rx="4"/><rect x="14" y="66" width="60" height="5" fill="#9aa7ad"/><rect x="22" y="40" width="12" height="26" fill="#3d6fb0"/><rect x="35" y="44" width="10" height="22" fill="#c9603d"/><rect x="46" y="38" width="13" height="28" fill="#1f7a78"/><text class="lab" x="44" y="80">HANDBUCH</text></g>
+<g class="hs" data-o="aufz" tabindex="0" role="button" aria-label="Bordaufzeichnung"><rect class="hl" x="10" y="92" width="68" height="62" rx="4"/><rect x="16" y="98" width="56" height="38" rx="4" fill="#1f2a30"/><path d="M38 108l12 8-12 8z" fill="#bfe9e1"/><rect x="40" y="136" width="8" height="8" fill="#9aa7ad"/><text class="lab" x="44" y="152">AUFZEICHNUNG</text></g>
+<g class="hs" data-o="tafel" tabindex="0" role="button" aria-label="Tafel"><rect class="hl" x="282" y="26" width="70" height="66" rx="4"/><rect x="286" y="30" width="62" height="46" rx="3" fill="#2f4a46" stroke="#9aa7ad" stroke-width="3"/><path d="M294 44h20M294 54h30M294 64h16" stroke="#e9efe9" stroke-width="2" opacity=".7"/><text class="lab" x="317" y="88">TAFEL</text></g>
+<g class="hs" data-o="kiste" tabindex="0" role="button" aria-label="Kiste mit Teilen"><rect class="hl" x="282" y="118" width="70" height="66" rx="4"/><rect x="288" y="140" width="58" height="36" rx="3" fill="#c9a16b" stroke="#8a6a3e"/><path d="M288 152h58" stroke="#8a6a3e"/><circle cx="300" cy="136" r="5" fill="#3d6fb0"/><circle cx="312" cy="134" r="5" fill="#c98a2b"/><circle cx="324" cy="137" r="5" fill="#1f7a78"/><text class="lab" x="317" y="190">KISTE</text></g>`:''}
+<g class="hs" data-o="partner" role="button" aria-label="Mira und Tarek">
+${kid(52,'<path d="M-19 214c-2-18 8-24 19-24s21 6 19 24c-4-8-10-12-19-12s-15 4-19 12z" fill="#3a2a22"/><circle cx="-19" cy="220" r="7" fill="#3a2a22"/><circle cx="19" cy="220" r="7" fill="#3a2a22"/><path d="M-17 200h34" stroke="#c9603d" stroke-width="3"/>','#3d6fb0')}
+${kid(308,'<path d="M-17 210c0-14 8-20 17-20s17 6 17 20c-5-6-10-8-17-8s-12 2-17 8z" fill="#1d1d1d"/>','#1f7a78',true)}
+<text class="lab" x="52" y="256" style="fill:#fff">MIRA</text><text class="lab" x="308" y="256" style="fill:#fff">TAREK</text></g>
+</svg>`}
+function wakeSVG(){return `<svg viewBox="0 0 360 200" role="img" aria-label="Kryokapsel">
+<rect width="360" height="200" fill="#e3eaed"/><rect x="40" y="60" width="280" height="96" rx="48" fill="#cfd8dc" stroke="#9aa7ad" stroke-width="3"/>
+<rect x="60" y="72" width="240" height="72" rx="36" fill="#dff1f4" opacity=".9"/>
+<g opacity=".55" stroke="#fff" stroke-width="2"><path d="M80 90l10 6M96 120l8-8M250 86l8 8M270 118l-10 4M150 80l6 6"/></g>
+<rect x="132" y="20" width="96" height="30" rx="5" fill="#1f2a30"/><circle cx="146" cy="35" r="4" fill="#ffd36b"><animate attributeName="opacity" values="1;.2;1" dur="1.4s" repeatCount="indefinite"/></circle>
+<text x="190" y="39" fill="#bfe9e1" font-size="10" text-anchor="middle" font-family="monospace">ANFRAGE</text>
+<rect x="60" y="166" width="240" height="8" rx="4" fill="#b5c1c6"/></svg>`}
+function gangSVG(){return `<svg viewBox="0 0 360 220" role="img" aria-label="Gang durch das Schiff">
+<rect width="360" height="220" fill="#e7ecee"/><path d="M0 0L120 60V170L0 220ZM360 0L240 60V170L360 220Z" fill="#d5dde0"/><rect x="120" y="60" width="120" height="110" fill="#f1f4f5"/>
+<path d="M0 220L120 170H240L360 220Z" fill="#c4ced2"/><path d="M130 40H230M0 30L120 60M360 30L240 60" stroke="#b5c1c6" stroke-width="5"/>
+<g class="hs" data-o="bullauge" tabindex="0" role="button" aria-label="Bullauge"><circle class="hl" cx="58" cy="108" r="40"/><circle cx="58" cy="108" r="34" fill="#9aa7ad"/><circle cx="58" cy="108" r="28" fill="#203040"/><circle cx="48" cy="98" r="1.4" fill="#fff"/><circle cx="70" cy="118" r="1" fill="#fff"/><circle cx="62" cy="92" r="1" fill="#fff"/><path d="M50 118l10-6 8 4-6 8z" fill="#c9603d" opacity=".9"/><text class="lab" x="58" y="156">BULLAUGE</text></g>
+<g class="hs" data-o="aushang" tabindex="0" role="button" aria-label="Aushang"><rect class="hl" x="268" y="72" width="64" height="76" rx="3"/><rect x="274" y="78" width="52" height="64" fill="#fffdf6" stroke="#c9603d" stroke-width="2"/><rect x="274" y="78" width="52" height="12" fill="#c9603d"/><path d="M280 100h40M280 108h34M280 116h38M280 124h28" stroke="#9aa7ad" stroke-width="2"/><text class="lab" x="300" y="156">AUSHANG</text></g>
+<g class="hs" data-o="tuer" tabindex="0" role="button" aria-label="Tür zur Scheibe"><rect class="hl" x="150" y="80" width="60" height="90" rx="3"/><rect x="156" y="86" width="48" height="84" rx="6" fill="#b5c1c6"/><rect x="164" y="96" width="32" height="20" rx="3" fill="#f2c89a"/><text class="lab" x="180" y="134">QUARANTÄNE</text></g>
+</svg>`}
+function aufzSVG(){let s='';const X=[110,180,250];X.forEach((x,i)=>{s+=`<circle cx="${x}" cy="60" r="12" fill="#ffd36b"/><circle class="tw" style="animation-delay:${i*.6}s" cx="${x}" cy="96" r="12" fill="#ffd36b"/><path class="tw" style="animation-delay:${i*.6}s" d="M${x} 74v8" stroke="#bfe9e1" stroke-width="2"/>`});
+ return `<svg viewBox="0 0 360 130" style="width:100%;border-radius:10px;background:#1f2a30;display:block"><text x="12" y="20" fill="#bfe9e1" font-size="11" font-family="monospace">AUFZEICHNUNG · TAG 1</text>${s}<text x="180" y="124" fill="#8fa" font-size="10" text-anchor="middle" font-family="monospace" opacity=".7">Fio berührt die Lichter</text></svg>`}
+
+/* ===== Fio ===== */
+const fio=()=>$('#fio');
+function mood(m){const f=fio();if(!f)return;f.classList.remove('happy','tilt','hide');if(m)f.classList.add(m)}
+function clear(id){const g=$('#'+id);if(g)g.innerHTML=''}
+function dot(id,x,y,fill,r=4){const g=$('#'+id);if(!g)return;g.insertAdjacentHTML('beforeend',`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#7a5b2e" stroke-width="1"/>`)}
+async function playPattern(groups){
+ G.busy=true;render();clear('pat');clear('mine');mood();let x=0,tot=groups.reduce((a,b)=>a+b,0)+groups.length-1,x0=180-tot*7;
+ for(const g of groups){for(let i=0;i<g;i++){fio().classList.add('knock');dot('pat',x0+x*14,44,'#fff8e8',5);G.kon.shown=groups;await wait(170);fio().classList.remove('knock');await wait(230);x++}x++;await wait(450)}
+ G.busy=false;G.last=Date.now();render();
+}
+
+/* ===== Klopfen (Szene Scheibe) ===== */
+function knock(){
+ if(G.view!='kontakt'||G.busy||G.kon.phase=='done')return;
+ const k=G.kon;if(k.mine==0)clear('mine');k.mine++;G.last=Date.now();
+ const x=110+(k.mine-1)*12;dot('mine',x,152,'#3d6fb0');$('#mine').insertAdjacentHTML('beforeend',`<circle class="rip" cx="${x}" cy="152" r="4" fill="none" stroke="#3d6fb0"/>`);
+ clearTimeout(k.tm);k.tm=setTimeout(evalKnock,1300);
+}
+async function evalKnock(){
+ const k=G.kon,n=k.mine;k.mine=0;const r=R();if(k.phase=='echo'){ev('Probelauf');G.last=Date.now()}else access('own');(k.hist=k.hist||[]).push({f:k.shown||[],n});
+ if(k.phase=='echo'){
+  if(n==CFG.echo){mood('happy');k.msg='Fio klatscht in die Hände. Die Spitzen auf seinem Kopf leuchten.';k.phase='seq';render();await wait(1800);k.msg='Fio klopft noch einmal. Diesmal anders. Ab jetzt gilt es.';render();return playPattern(CFG.seq[0])}
+  mood('tilt');k.msg='Fio legt den Kopf schief. Es klopft noch einmal.';render();await wait(900);return playPattern([CFG.echo]);
+ }
+ const lv=CFG.seq[r.lvl],target=lv[lv.length-1]+1;
+ if(n==target){const h=hit();mood('happy');
+  if(h=='top'){k.phase='done';k.msg='Fio drückt beide Hände an die Scheibe. Mira flüstert: „Es redet mit uns.“';G.busy=false;return render()}
+  k.msg='Fio leuchtet. Dann klopft es wieder das längere Muster.';render();await wait(1600);return playPattern(CFG.seq[0])}
+ const d=miss(null,target);mood('tilt');
+ k.msg=d=='down'?'Fio wartet kurz. Dann klopft es ein kürzeres Stück.':'Fio legt den Kopf schief und klopft sein Muster noch einmal.';render();await wait(1000);playPattern(CFG.seq[r.lvl]);
+}
+
+/* ===== Klappe ===== */
+async function closeHatch(){
+ const c=G.kl;if(!c.inHatch||G.busy)return;access('own');G.busy=true;const n=c.inHatch;c.inHatch=0;c.last=null;render();
+ $('#hatch')&&($('#hatch').style.fill='#8b989e');await wait(900);$('#hatch')&&($('#hatch').style.fill='');
+ c.pairs.push({i:n,o:CFG.rule(n),w:'du'});c.last={i:n,o:CFG.rule(n)};mood('happy');G.busy=false;afterPair();render();
+}
+function afterPair(){const c=G.kl;if(c.phase=='explore'&&c.pairs.length>=2){c.phase='ask';c.dots=0;drawQ()}}
+function drawQ(){clear('fog');clear('pat');const q=CFG.klappeQ[R().lvl];for(let i=0;i<q;i++)dot('pat',112+i*11,44,'#3d6fb0',4);
+ $('#pat')&&$('#pat').insertAdjacentHTML('beforeend','<path d="M'+(118+q*11)+' 44h14l-4-4m4 4l-4 4" stroke="#7a5b2e" stroke-width="1.6" fill="none"/>');}
+function drawDots(){clear('fog');const n=G.kl.dots;for(let i=0;i<n;i++)dot('fog',112+(i%8)*14,64+Math.floor(i/8)*14,'#c98a2b',4.5)}
+async function answerKlappe(){
+ const c=G.kl,r=R(),q=CFG.klappeQ[r.lvl];if(!c.dots||G.busy)return;access('own');const ok=c.dots==CFG.rule(q);
+ c.pairs.push({i:q,o:c.dots,w:'antwort',ok});
+ if(ok){const h=hit();mood('happy');
+  if(h=='top'){c.phase='done';c.msg='Fio presst die Stirn an die Scheibe und lacht ohne Ton. Dann schiebt es dir einen leuchtenden Stein durch die Klappe.';return render()}
+  c.msg='Fio strahlt. Dann wischt es die Scheibe frei und malt wieder das größere Bild.';render();await wait(1400);c.dots=0;drawQ();drawDots();mood();return render()}
+ const d=miss(c.dots,CFG.rule(q));mood('tilt');
+ c.msg=d=='down'?'Fio wischt die Scheibe frei und malt etwas Kleineres.':'Fio legt den Kopf schief und tippt noch einmal auf sein Bild.';
+ render();await wait(700);c.dots=0;drawQ();drawDots();render();
+}
+
+/* ===== Übersetzer ===== */
+async function answerUebers(){
+ const u=G.ue,r=R(),q=CFG.uebersQ[r.lvl];if(!u.entry||G.busy)return;const v=+u.entry;access('own');u.tries=(u.tries||[]);u.tries.push({i:q,o:v,ok:v==CFG.rule(q)});u.entry='';
+ if(v==CFG.rule(q)){const h=hit();mood('happy');
+  if(h=='top'){u.msg='Der Übersetzer piept zweimal. Fio springt auf und ab.';u.phase='path';return render()}
+  u.msg='Fio nickt heftig. Dann tippt es wieder seine erste Frage.';return render()}
+ const d=miss(v,CFG.rule(q));mood('tilt');
+ u.msg=d=='down'?'Fio überlegt. Dann tippt es eine kleinere Frage.':'Fio legt den Kopf schief. Auf dem Übersetzer steht wieder dieselbe Frage.';render();
+}
+
+/* ===== Partner (sichtbar, probieren selbst) ===== */
+const PART={
+ kontakt:[ ()=>{mood('hide');setTimeout(()=>{mood();},1600);return '<b>Tarek</b> hämmert mit der Faust an die Scheibe, fünf-, sechsmal. Fio duckt sich weg.<br><b>Mira:</b> „Zu laut. Wie die Großen.“'},
+  ()=>'<b>Mira</b> legt die Hand an die Scheibe und wartet. Fio schaut sie an.<br>„Es wartet auf was“, sagt sie leise.',
+  ()=>'Mira und Tarek schauen dich an. „Du zuerst.“'],
+ klappe:[ ()=>{G.kl.pairs.push({i:2,o:4,w:'Mira'});G.kl.last={i:2,o:4};afterPair();mood('happy');return '<b>Mira</b> legt zwei Murmeln in die Klappe. Zurück kommt: '+K(4)},
+  ()=>{G.kl.pairs.push({i:3,o:6,w:'Tarek'});G.kl.last={i:3,o:6};afterPair();mood('happy');return '<b>Tarek</b> legt drei Murmeln hinein. Zurück kommt: '+K(6)},
+  ()=>'<b>Mira:</b> „Ich hab eine Idee. Aber ich sag sie noch nicht. Erst du.“'],
+ uebers:[ ()=>'<b>Tarek</b> liest vom Übersetzer ab: „Zwei wird vier. Drei wird sechs.“ Er kratzt sich am Kopf.',
+  ()=>'<b>Mira:</b> „Als ich es nicht wusste, hab ich es mir mit der Kiste gelegt.“',
+  ()=>'Mira und Tarek tuscheln. Dann schauen sie dich an: „Du zuerst.“']
+};
+function partner(){const r=R();if(!r)return;access('partner');const a=PART[G.k],i=Math.min(r.pn,a.length-1);r.pn++;
+ const t=a[i]();G.pmsg=t;render()}
+
+/* ===== Kian (Teenager, Funker): Auftrag und Fragen ===== */
+const QA={
+ brief:[['Was sollen wir genau tun?','Fio wird etwas machen. Ihr antwortet so, dass es euch versteht. Mehr wissen wir selbst nicht.'],
+  ['Was, wenn ich es falsch mache?','Dann probierst du es nochmal. Nichts geht kaputt, und es gibt keine Eile.'],
+  ['Darf ich Hilfe holen?','Klar. Mira und Tarek sind da, und mich kannst du jederzeit fragen.']],
+ kontakt:[['Was soll ich hier tun?','Fio klopft. Hör hin und klopf zurück. Auf die Scheibe tippen ist klopfen.'],
+  ['Was heißt „Kleiner, bitte“?','Dann klopft Fio ein kürzeres Stück. Danach geht es wieder größer weiter.']],
+ klappe:[['Was soll ich hier tun?','Erst ausprobieren: Murmeln in die Klappe, schauen, was zurückkommt. Dann malt Fio eine Frage auf die Scheibe. Du malst daneben, wie viele zurückkommen würden.'],
+  ['Wofür sind die Sachen im Raum?','Handbuch, Aufzeichnung, Kiste, Tafel. Nimm, was dir hilft. Oder nichts davon.']],
+ uebers:[['Was soll ich hier tun?','Der Übersetzer zeigt, was an der Klappe passiert ist, jetzt in Zahlen. Fio fragt nach einer neuen Zahl. Tipp ein, was zurückkommen würde.'],
+  ['Und wenn ich mit Zahlen nicht gut bin?','Dann leg es dir mit der Kiste oder mal es auf. Das zählt genauso.']]
+};
+
+/* ===== Dinge im Raum (Overlay) ===== */
+function open(o){if(!PUZ.includes(G.view)){return}
+ if(o=='glass'){if(G.view=='kontakt')knock();return}
+ if(o=='partner'){partner();return}
+ if(o=='kian'){access('kian');G.qa='';G.ov='kian';renderOv();return}
+ access(o);G.ov=o;renderOv()}
+function tafelHTML(){
+ const k=G.k;let h='';
+ if(k=='kontakt'){const H=G.kon.hist||[];h=H.length?'<table><tr><th>Fio klopfte</th><th>Du klopftest</th></tr>'+H.map(x=>'<tr><td>'+x.f.map(g=>rep('●',g,'k tok')).join(' ')+'</td><td>'+M(x.n)+'</td></tr>').join('')+'</table>':'<p>Noch nichts geklopft.</p>'}
+ if(k=='klappe'){const P=G.kl.pairs;h=P.length?'<table><tr><th>Hinein</th><th>Zurück</th><th></th></tr>'+P.map(p=>'<tr><td>'+M(p.i)+'</td><td>'+K(p.o)+'</td><td class="hint">'+(p.w=='antwort'?(p.ok?'deine Antwort, Fio strahlte':'deine Antwort, Fio legte den Kopf schief'):p.w=='du'?'du':p.w)+'</td></tr>').join('')+'</table>':'<p>Noch nichts ausprobiert.</p>'}
+ if(k=='uebers'){const P=CFG.uebersPairs.map(p=>'<tr><td>'+p[0]+'</td><td>'+p[1]+'</td><td class="hint">Übersetzer</td></tr>').join('')+(G.ue.tries||[]).map(t=>'<tr><td>'+t.i+'</td><td>'+t.o+'</td><td class="hint">'+(t.ok?'deine Antwort, Fio nickte':'deine Antwort, Fio legte den Kopf schief')+'</td></tr>').join('');
+  const old=G.kl.pairs.filter(p=>p.w!='antwort'||p.ok).map(p=>'<tr><td>'+M(p.i)+'</td><td>'+K(p.o)+'</td><td class="hint">vor ein paar Tagen</td></tr>').join('');
+  h='<table><tr><th>Hinein</th><th>Zurück</th><th></th></tr>'+P+old+'</table>'}
+ return h}
+function renderOv(){
+ const o=G.ov,ov=$('#ov');if(!o){ov.hidden=true;return}ov.hidden=false;let h='';const back='<button class="pri big" data-a="closeOv">Zurück zur Scheibe</button>';
+
+ if(o=='kian'){const L=QA[G.k];h='<p class="sub">Kian · Funker der ASTER</p>'+say('Kian','„Welche Fragen könnte man hier haben?“')+(G.qa?'<p class="say"><b>Kian:</b> „'+G.qa+'“</p>':'')+'<div class="row" style="flex-direction:column">'+L.map((q,i)=>'<button data-a="ask" data-i="'+i+'">'+q[0]+'</button>').join('')+'</div>'+back}
+ if(o=='handbuch')h='<p class="sub">Bordhandbuch · Erstkontakt</p><p>Fremde Wesen verständigen sich oft über Muster.</p><p>Fragt euch: Was bleibt gleich? Was ändert sich? Vergleicht, was ihr hineingebt, mit dem, was zurückkommt.</p>'+(G.k=='uebers'?'<p>Der Übersetzer zeigt Mengen in den Zeichen der Crew.</p>':'')+back;
+ if(o=='aufz')h='<p class="sub">Bordaufzeichnung</p><p>Aufnahme vom ersten Tag: Fio spielt mit Lichtern, die durch seinen Raum schweben.</p>'+aufzSVG()+'<p class="hint">Die Aufnahme läuft in Schleife.</p>'+back;
+ if(o=='kiste'){const b=G.kiste;h='<p class="sub">Kiste mit Teilen</p><p>Leg, stapel, teil, wie du willst.</p><div class="tray">'+M(b.a)+'</div><div class="tray">'+K(b.b)+'</div><div class="row"><button data-a="kA">● dazu</button><button data-a="kB">◆ dazu</button><button data-a="k0">Leeren</button></div>'+back}
+ if(o=='tafel'||o=='stuck')h=(o=='stuck'?'<p class="say"><b>Mira:</b> „Okay. Schau mal, was du schon probiert hast. Was hat geklappt, was nicht?“</p>':'<p class="sub">Tafel · eure Versuche</p>')+tafelHTML()+(o=='stuck'&&canSmall()?'<div class="row"><button data-a="stuckSmall">Fio soll es kleiner machen</button><button class="pri" data-a="closeOv">Ich probier nochmal</button></div>':back);
+ $('#ovc').innerHTML=h;speak($('#ovc'));
+}
+
+/* ===== Stillstand: Partner fragt einmal ===== */
+const TOUCH=!matchMedia('(hover:hover)').matches;
+['pointermove','pointerdown','keydown','scroll','wheel','touchstart'].forEach(t=>addEventListener(t,()=>{if(G)G.seen=Date.now()},{passive:true}));
+setInterval(()=>{if(!G||G.view=='log'||(G.view=='wake'&&G.wake==5)||document.hidden||!$('#away').hidden)return;
+ if(Date.now()-(G.seen||G.last)>CFG.awayMs){ev('abwesend?');document.body.classList.add('away');$('#away').hidden=false;if(window.speechSynthesis)speechSynthesis.cancel()}},3000);
+setInterval(()=>{if(!PUZ.includes(G.view)||G.ov||G.busy||document.hidden||!$('#away').hidden)return;const r=R();
+ if(!TOUCH&&Date.now()-(G.seen||0)>CFG.presentMs)return;
+ if(r.stallAsked||(G.view=='kontakt'&&G.kon.phase=='done')||(G.view=='klappe'&&G.kl.phase=='done')||(G.view=='uebers'&&G.ue.phase))return;
+ if(Date.now()-G.last>CFG.stallMs){r.stallAsked=true;ev('stillstand');G.ov='stall';$('#ov').hidden=false;
+  $('#ovc').innerHTML='<p class="say"><b>'+(G.k=='klappe'?'Tarek':'Mira')+':</b> „Brauchst du noch Zeit, oder steckst du fest?“</p><div class="row"><button data-a="stZeit">Noch Zeit</button><button data-a="stFest">Stecke fest</button></div><button data-a="stNix" style="width:100%;margin-top:4px" class="hint">Weiter (keine Antwort)</button>'}},4000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)G.seen=G.last=Date.now()});
+
+/* ===== Aktionen ===== */
+const act={
+ wJa(){G.start='ja';go('gang')},
+ wMehr(){G.start='mehr';G.wake=1;render()},
+ wMehrJa(){G.start='mehr→ja';go('gang')},
+ wNein(){G.start=(G.start=='mehr'?'mehr→':'')+'nein';G.wake=2;render();clearTimeout(G.cryo);G.cryo=setTimeout(()=>{if(G.wake==2){G.wake=3;render()}},CFG.cryoMs)},
+ wJury(){G.wake=4;render()},
+ wRaus(){G.start+='→Störung→selbst losgegangen';G.self=true;go('gang')},
+ wZu(){G.start+='→Störung→Kapsel geschlossen';G.wake=5;render()},
+ back(){G.seen=G.last=Date.now();document.body.classList.remove('away');$('#away').hidden=true;ev('Pause (nicht gewertet)')},
+ kian(){open('kian')},
+ ask(e){const i=+e.dataset.i,list=QA[G.view=='brief'?'brief':G.k];G.qn=(G.qn||0)+1;ev('Frage: '+list[i][0]);if(G.view=='brief'){G.bq=i;G.qa=(G.qn==1?'Danke für die Frage. ':'')+list[i][1];render()}else{G.qa=(G.qn==1?'Danke für die Frage. ':'')+list[i][1];renderOv()}},
+ toBrief(){go('brief')},
+ tts(){TTS=!TTS;if(!TTS&&window.speechSynthesis)speechSynthesis.cancel();lastSpoken='';render();if(G.ov)renderOv()},
+ toKontakt(){go('brief')},toScene1(){go('kontakt')},
+ knock(){knock()},
+ replay(){access('replay');playPattern(G.kon.phase=='echo'?[CFG.echo]:CFG.seq[R().lvl])},
+ kSmall(){smaller();G.kon.msg='Fio klopft ein kürzeres Stück.';playPattern(CFG.seq[R().lvl])},
+ toKlappe(){go('klappe')},
+ mIn(){if(G.kl.inHatch<CFG.marbles&&!G.busy){G.kl.inHatch++;G.last=Date.now();render()}},
+ mOut(){if(G.kl.inHatch>0){G.kl.inHatch--;render()}},
+ hatch(){closeHatch()},
+ dPlus(){if(G.kl.dots<16){G.kl.dots++;G.last=Date.now();drawDots();render()}},
+ dMinus(){if(G.kl.dots>0){G.kl.dots--;drawDots();render()}},
+ dSend(){answerKlappe()},
+ klSmall(){smaller();G.kl.msg='Fio wischt die Scheibe frei und malt etwas Kleineres.';G.kl.dots=0;drawQ();drawDots();render()},
+ skip(){R().skipped=true;ev('weiter ohne Lösung');if(G.view=='kontakt')go('klappe');else if(G.view=='klappe')go('jump');else{G.ue.phase='path';render()}},
+ toJump(){go('jump')},toUebers(){go('uebers')},
+ key(e){const d=e.dataset.d;if(G.ue.entry.length<3){G.ue.entry+=d;G.last=Date.now();render()}},
+ del(){G.ue.entry=G.ue.entry.slice(0,-1);render()},
+ uSend(){answerUebers()},
+ uSmall(){smaller();G.ue.msg='Fio tippt eine kleinere Frage.';render()},
+ path(e){R().path=e.dataset.p;ev('weg: '+e.dataset.p);go('end')},
+ paper(e){G.paper=e.dataset.p;G.view='log';render();scrollTo(0,0)},
+ closeOv(){G.ov=null;renderOv();G.last=Date.now()},
+ kA(){if(G.kiste.a<12)G.kiste.a++;renderOv()},kB(){if(G.kiste.b<12)G.kiste.b++;renderOv()},k0(){G.kiste={a:0,b:0};renderOv()},
+ stZeit(){R().stall='noch Zeit';ev('noch Zeit');act.closeOv()},
+ stFest(){R().stall='stecke fest';ev('stecke fest');G.ov='stuck';renderOv()},
+ stNix(){ev('keine Antwort');act.closeOv()},
+ stuckSmall(){G.ov=null;renderOv();if(G.k=='kontakt')act.kSmall();else if(G.k=='klappe')act.klSmall();else act.uSmall()},
+ again(){newGame();scrollTo(0,0)}
+};
+function go(v){G.view=v;G.k=PUZ.includes(v)?v:G.k;G.pmsg='';G.last=Date.now();if(!G.t0)G.t0=Date.now();ev('start');render();scrollTo(0,0);
+ if(v=='kontakt'){setTimeout(()=>playPattern([CFG.echo]),900)}
+ if(v=='klappe'){G.kl.msg='';}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){if(!b.disabled)act[b.dataset.a](b);return}
+ const o=e.target.closest('[data-o]');if(o){if(G.view=='gang')gangObj(o.dataset.o);else open(o.dataset.o)}});
+document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.dataset&&e.target.dataset.o){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+$('#ov').addEventListener('click',e=>{if(e.target.id=='ov'&&G.ov!='stall')act.closeOv()});
+
+function gangObj(o){G.gang[o]=(G.gang[o]||0)+1;ev('gang: '+o);if(o=='tuer')return go('kontakt');G.gmsg=o;render()}
+
+/* ===== Darstellung ===== */
+const say=(w,t,a)=>'<p class="say'+(a?' adult':'')+'"><b>'+w+':</b> '+t+'</p>';
+const things=()=>'<div class="things">'+[['handbuch','📘','Hand­buch'],['aufz','▶','Auf­zeich­nung'],['kiste','▦','Kiste'],['tafel','▤','Tafel'],['partner','☺','Mira & Tarek'],['kian','?','Kian fragen']].map(t=>'<button data-a="th" data-o="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+'</button>').join('')+'</div>';
+act.th=b=>open(b.dataset.o);
+function header(){const i=SCENES.indexOf(G.view=='jump'?'uebers':G.view=='brief'?'kontakt':G.view=='log'?'end':G.view);
+ $('#hd').innerHTML='<span>ASTER</span>'+(window.speechSynthesis?'<button data-a="tts" aria-pressed="'+TTS+'">'+(TTS?'🔊 Vorlesen an':'🔈 Vorlesen')+'</button>':'')+'<span class="dots">'+SCENES.map((s,j)=>'<i class="'+(G.view=='log'||j<i?'d':j==i?'c':'')+'"></i>').join('')+'</span>'}
+let lastSv='';
+function setSv(key,html){const sv=$('#sv');if(key===null){sv.hidden=true;lastSv='';return}sv.hidden=false;if(lastSv!==key){sv.innerHTML=html;lastSv=key}}
+function render(){
+ header();const v=G.view,pn=$('#pn');let h='';
+ if(v=='wake'){setSv('wake',wakeSVG());
+  if(G.wake==0)h='<p class="sub">Demo für die Jury · Teil 1 · ca. 6 Minuten · Vorlesen oben rechts</p><div class="card"><p><b>ANFRAGE AN KONTAKT-TEAM</b></p><p>Eine fremde Kapsel ist mit dem Raumschiff ASTER zusammengestoßen. Darin: ein Kind. Kein Menschenkind.</p><p>Die Erwachsenen kommen nicht weiter. Willst du für diesen Auftrag aufwachen?</p></div><div class="row"><button class="pri" data-a="wJa">Ja, aufwachen</button><button data-a="wMehr">Erzähl mir erst mehr</button><button data-a="wNein">Lieber nicht</button></div><p class="hint">Stift und Papier dürfen mit.</p>';
+  if(G.wake==1)h='<div class="card"><p>Das Kind ist in Quarantäne. Niemand weiß, ob es unsere Bakterien verträgt oder wir seine. Es braucht es wärmer als wir, und die Luft bei ihm drückt anders. Man sieht es nur durch eine Scheibe.</p><p>Die Crew hat es mit Lautsprechern versucht, mit Lampen, mit Bildern. Es versteckt sich. Deshalb weckt sie drei Kinder: dich, Mira und Tarek.</p></div><div class="row"><button class="pri" data-a="wMehrJa">Ja, aufwachen</button><button data-a="wNein">Lieber nicht</button></div>';
+  if(G.wake==2)h='<div class="card" style="text-align:center"><div class="glass">⏳</div><p>Okay. Die Kapsel bleibt zu. Du schläfst weiter.</p><p class="hint">Zeit vergeht …</p></div>';
+  if(G.wake==3)h='<div class="card jury"><p class="sub">Hinweis für die Jury</p><p>Im fertigen Spiel kämen hier zwei weitere Einladungen mit ganz anderen Aufträgen: helfen (jemand ist allein), Neugier (ein Signal, das keiner versteht), gebraucht werden (die Erwachsenen kommen nicht weiter). Lehnt das Kind alle ab, kommt ein letzter, stärkerer Anstoß. Den sehen Sie jetzt.</p></div><button class="pri big" data-a="wJury">Weiter</button>';
+  if(G.wake==4)h='<div class="card alarm"><p><b>Ein Ruck. Rotes Licht.</b></p><p>Die Kapsel springt auf, ohne dass jemand sie geöffnet hat. Ein Alarm, dann Stille.</p><p>Niemand ist da. Durch die offene Tür hört man von weit weg ein leises Klopfen.</p></div><div class="row"><button class="pri" data-a="wRaus">Rausklettern und umsehen</button><button data-a="wZu">Kapsel wieder schließen</button></div>';
+  if(G.wake==5)h='<div class="card"><p>Die Kapsel schließt sich. Du schläfst weiter. Das ist in Ordnung.</p></div><div class="card"><p class="sub">Für Eltern</p><p>Dieses Spiel war heute nicht das Richtige. Das ist eine Auskunft, kein Urteil über Ihr Kind. Vielleicht passt ein anderer Tag oder ein anderer Zugang.</p></div><div class="card jury"><p class="sub">Hinweis für die Jury</p><p>Im fertigen Produkt bekämen die Eltern hier ihr Geld zurück.</p></div><button class="big" data-a="again">Noch einmal spielen</button>';
+ }
+ else if(v=='gang'){setSv('gang',gangSVG());const gm={bullauge:'Draußen treibt die fremde Kapsel, mit einem Riss in der Seite. Klein. Kleiner als ein Auto.',aushang:'<b>QUARANTÄNE.</b> Unbekannte Bakterien möglich. Das Kind braucht mehr Wärme und einen anderen Luftdruck. Kein Zutritt, bis die Werte stimmen. Kontakt nur durch die Scheibe.'};
+  h=(G.self?'<div class="card"><p>Der Gang ist schmal. Kommandantin Rask kommt dir entgegen. Sie bleibt stehen.</p>'+say('Rask','„Gut, dass du da bist.“',1)+'<p>Mehr sagt sie nicht. Am Ende des Gangs klopft es.</p></div>':'<div class="card"><p>Der Gang ist schmal. Kommandantin Rask kommt euch entgegen und muss sich unter den Rohren ducken.</p>'+say('Rask','„Kontakt-Team. Gut. Wir haben alles versucht. Sobald einer von uns reinkommt, versteckt es sich. Ihr seid die Fachleute. Was seht ihr, was wir nicht sehen?“',1)+'</div>')+(G.gmsg?'<div class="card">'+gm[G.gmsg]+'</div>':'<p class="hint">Tippe auf Dinge im Gang. Die Tür führt zur Scheibe.</p>')+'<button class="pri big" data-a="toKontakt">Zur Scheibe</button>'}
+ else if(v=='brief'){setSv('kontakt',roomSVG('kontakt'));const L=QA.brief;
+  h='<p class="sub">Der Auftrag</p><div class="card"><p>An der Scheibe wartet Kian, fünfzehn, Funker der ASTER. Er hat als Erster gemerkt, dass Fio nicht zufällig klopft. Weiter ist er nicht gekommen.</p>'+say('Kian','„Ich hab euch wecken lassen, weil ihr hört, was wir überhören. Ich glaube, ihr kriegt raus, was Fio will. Euer Auftrag: Findet heraus, wie es spricht, und antwortet ihm. Am Anfang macht es sicher etwas Einfaches, das ist zum Warmwerden und zählt nicht.“')+say('Kian','„Welche Fragen könnte man hier haben?“')+(G.qa?'<p class="say"><b>Kian:</b> „'+G.qa+'“</p>':'')+'</div><div class="row" style="flex-direction:column">'+L.map((q,i)=>'<button data-a="ask" data-i="'+i+'"'+(G.bq===i?' disabled':'')+'>'+q[0]+'</button>').join('')+'</div><button class="pri big" data-a="toScene1">Alles klar, los</button>'}
+ else if(v=='kontakt'){setSv('kontakt',roomSVG('kontakt'));const k=G.kon,r=R();
+  h='<p class="sub">Szene 1 · Die Scheibe</p>'+(G.pmsg?'<div class="card">'+G.pmsg+'</div>':'')+'<div class="card"><p>'+(k.msg||'Hinter der Scheibe ist es warm, die Luft flimmert. Ein Kind. Große Augen. Es schaut dich an und hebt die Hand.')+'</p>'+(G.busy?'<p class="hint">Fio klopft …</p>':k.phase!='done'?'<p class="hint">Tippe auf die Scheibe, um zu klopfen.</p>':'')+'</div>';
+  if(k.phase!='done')h+='<button class="pri big" data-a="knock"'+(G.busy?' disabled':'')+'>Klopfen</button><div class="row"><button data-a="replay"'+(G.busy?' disabled':'')+'>Nochmal zeigen</button>'+(k.phase=='seq'&&r.lvl==0?'<button data-a="kSmall"'+(G.busy?' disabled':'')+'>Kleiner, bitte</button>':'')+'<button data-a="th" data-o="partner">Mira &amp; Tarek</button><button data-a="kian">Kian fragen</button></div>'+(canSkip()?'<button data-a="skip" style="width:100%">Erst mal weiter in der Geschichte</button>':'');
+  else h+='<div class="card">'+say('Rask','„Was habt ihr gemacht? Wir klopfen seit Tagen!“',1)+say('Tarek','„Ihr habt geklopft. Aber nicht zugehört.“')+'<p>Tarek nennt das Kind Fio, wegen des Geräuschs, das es macht.</p>'+say('Kian','„Du hast das Muster gehört, das uns entgangen ist. Unter der Scheibe ist eine Klappe. Ab jetzt entscheidet euer Team, was dort passiert.“')+'</div><button class="pri big" data-a="toKlappe">Weiter</button>'}
+ else if(v=='klappe'){setSv('klappe',roomSVG('klappe'));const c=G.kl,r=R();
+  h='<p class="sub">Szene 2 · Die Klappe</p>'+things()+(G.pmsg?'<div class="card">'+G.pmsg+'</div>':'');
+  if(c.phase=='done')h+='<div class="card"><p>'+c.msg+'</p>'+say('Mira','„Es spielt mit uns. Es spielt die ganze Zeit dasselbe Spiel.“')+'</div><button class="pri big" data-a="toJump">Weiter</button>';
+  else{
+   h+='<div class="card"><p>'+(c.phase=='explore'?'Unter der Scheibe ist eine Klappe für Proben. Mira hat drei Murmeln in der Tasche. Was passiert, wenn ihr etwas hineinlegt?':(c.msg||'Fio malt etwas auf die beschlagene Scheibe. Dann zeigt es auf dich. Male deine Antwort dazu.'))+'</p>'+
+   (c.last?'<p>Zurück kam: '+K(c.last.o)+'</p>':'')+
+   '<p class="hint" style="margin-bottom:2px">Eure Murmeln (tippen = in die Klappe):</p><div class="tray">'+Array(CFG.marbles-c.inHatch).fill('<button data-a="mIn" style="padding:2px 8px;margin:2px" aria-label="Murmel"><span class="m tok">●</span></button>').join('')+'</div>'+
+   '<p class="hint" style="margin-bottom:2px">In der Klappe:</p><div class="tray">'+M(c.inHatch)+'</div><div class="row"><button class="pri" data-a="hatch"'+(c.inHatch&&!G.busy?'':' disabled')+'>Klappe zu</button><button data-a="mOut"'+(c.inHatch?'':' disabled')+'>Eine zurücknehmen</button></div></div>';
+   if(c.phase=='ask')h+='<div class="card"><p class="hint" style="margin-top:0">Deine Antwort auf der Scheibe:</p><div class="tray">'+K(c.dots)+'</div><div class="row"><button data-a="dPlus">◆ malen</button><button data-a="dMinus"'+(c.dots?'':' disabled')+'>Einen wegwischen</button></div><button class="pri big" data-a="dSend"'+(c.dots&&!G.busy?'':' disabled')+'>Fio zeigen</button><div class="row">'+(r.lvl<CFG.klappeQ.length-1?'<button data-a="klSmall">Kleiner, bitte</button>':'')+(canSkip()?'<button data-a="skip">Erst mal weiter</button>':'')+'</div></div>';
+  }}
+ else if(v=='jump'){setSv(null);h='<div class="card" style="text-align:center;padding:40px 16px"><p class="sub">Zeitsprung</p><h2>Einige Tage später</h2><p>Fio will nur noch mit eurem Team reden. Die Crew wartet auf euren Bericht. Tarek hat mit der Technikerin einen Übersetzer gebaut. Er zeigt, was Fio meint, in den Zeichen der Crew.</p></div><button class="pri big" data-a="toUebers">Weiter</button>'}
+ else if(v=='uebers'){setSv('uebers',roomSVG('uebers'));const u=G.ue,r=R(),q=CFG.uebersQ[r.lvl];
+  h='<p class="sub">Szene 3 · Der Übersetzer</p>'+things()+(G.pmsg?'<div class="card">'+G.pmsg+'</div>':'');
+  if(u.phase=='path')h+='<div class="card"><p>'+(R().skipped?'Fio winkt und tippt etwas Neues.':u.msg)+'</p><p>Auf dem Übersetzer erscheint: <b>„Wie gewusst?“</b></p><div class="row" style="flex-direction:column">'+[['doppelt','Es ist immer doppelt so viel'],['nochmal','Die Zahl noch einmal dazu'],['probiert','Ausprobiert und gezählt'],['kiste','Mit der Kiste gelegt'],['weissnicht','Weiß ich nicht genau']].map(p=>'<button data-a="path" data-p="'+p[0]+'">'+p[1]+'</button>').join('')+'</div></div>';
+  else h+='<div class="card"><p>'+(u.msg||'Der Übersetzer zeigt, was an der Klappe passiert ist. Dann tippt Fio eine Frage.')+'</p><div class="disp">'+CFG.uebersPairs.map(p=>'<div><span>'+p[0]+'</span><span>→</span><span>'+p[1]+'</span></div>').join('')+'<div class="q"><span>'+q+'</span><span>→</span><span>'+(u.entry||'?')+'</span></div></div>'+
+   '<div class="pad">'+[1,2,3,4,5,6,7,8,9,0].map(d=>'<button data-a="key" data-d="'+d+'">'+d+'</button>').join('')+'</div><div class="row"><button data-a="del">Löschen</button><button class="pri" data-a="uSend"'+(u.entry?'':' disabled')+'>Senden</button></div><div class="row">'+(r.lvl<CFG.uebersQ.length-1?'<button data-a="uSmall">Kleiner, bitte</button>':'')+(canSkip()?'<button data-a="skip">Erst mal weiter</button>':'')+'</div></div>'}
+ else if(v=='end'){setSv(null);
+  h='<div class="card"><p class="sub">Ende von Teil 1</p><p>Die Ärztin kommt mit ihren Messwerten. Fio verträgt unsere Luft, wenn es warm genug ist. Die Quarantäne ist aufgehoben.</p><p>Die Scheibe gleitet zur Seite. Fio kommt heraus, nimmt deine Hand und zieht dich zum Bullauge. Dort klopft es sein Muster an das Glas, immer wieder, hinaus ins Dunkle.</p><p>Weit draußen blinkt ein kleines Licht.</p><p>Der Übersetzer piept: <b>„Geschwister. Weiter weg.“</b></p><p>Zum ersten Mal ist Kommandantin Rask ganz leise.</p></div><div class="card"><p>Bevor das Team seinen Bericht schreibt: Hast du etwas aufgeschrieben oder aufgemalt?</p><div class="row"><button data-a="paper" data-p="ja">Ja</button><button data-a="paper" data-p="nein">Nein</button></div></div>'}
+ else if(v=='log'){setSv(null);h=logbuch()}
+ pn.innerHTML=h;speak($('#pn'));
+ if(v=='klappe'&&G.kl.phase=='ask'&&!$('#pat').innerHTML)drawQ(),drawDots();
+}
+
+/* ===== Logbuch: Spiegel statt Note ===== */
+function logbuch(){
+ const A=PUZ.map(k=>S[k]),n=(f)=>A.filter(f).length,L=[];
+ const solvedAll=A.every(r=>r.solvedTop),anySolved=A.some(r=>r.solvedTop);
+ const kidLine=anySolved?'Das hast du selbst herausgefunden. Niemand hat es dir gezeigt.':'Du bist drangeblieben, bis die Scheibe aufging. Fio hat dir zugehört.';
+ const fmt=(list)=>'<ul>'+list.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+ const cnt=(c,t)=>c>=2?t:'<span class="once">'+t+' (einmal gesehen, zu wenig für eine Aussage)</span>';
+ // Selbstvertrauen
+ const sv=[];const st=G.start||'ja';
+ sv.push('<span class="once">Start: '+({'ja':'hat den Auftrag gleich angenommen','mehr→ja':'wollte erst mehr wissen, dann ja'}[st]||'Antwort beim Aufwachen: „'+st.replace(/→/g,' → ')+'“')+'. Einmalige Beobachtung.</span>');
+ const mo=A.reduce((s,r)=>s+r.missThenOwn,0),mh=A.reduce((s,r)=>s+r.missThenHelp,0),ms=A.reduce((s,r)=>s+r.misses,0);
+ if(ms==0)sv.push('Kein Fehlversuch. Wie das Kind mit Rückschlägen umgeht, war deshalb nicht zu sehen.');
+ else sv.push(cnt(mo+mh,'Nach einem Fehlversuch hat es '+mo+'-mal selbst weiterprobiert und '+mh+'-mal zuerst etwas anderes genutzt (Hilfe, kleinere Aufgabe, Partner).'));
+ const ask=A.reduce((s,r)=>s+r.asked,0);if(ask)sv.push(cnt(ask,'Hat '+ask+'-mal selbst um eine kleinere Aufgabe gebeten.'));
+ const sk=A.filter(r=>r.skipped).length;if(sk)sv.push(cnt(sk,'Ist '+sk+'-mal ohne Lösung weitergegangen.'));
+ // Vorwissen & Lücken
+ const vw=[];const lv=(k,name)=>{const r=S[k];return r.skipped?name+': nicht gelöst, weitergegangen.':r.solvedTop&&!r.usedStairs?name+': ohne kleinere Stufe gelöst'+(r.misses?' (nach '+r.misses+' Fehlversuch'+(r.misses>1?'en':'')+')':'')+'.':r.solvedTop?name+': über eine kleinere Stufe gelöst'+(r.safe.length?' (sicher bei '+r.safe.join(', ')+')':'')+', dann die große Frage.':name+': offen.'};
+ vw.push(lv('klappe','Regel mit Murmeln, ohne Zahlen'));vw.push(lv('uebers','Dieselbe Regel mit Zahlen'));
+ if(S.klappe.solvedTop&&S.uebers.solvedTop)vw.push(S.uebers.usedStairs?'Die Regel mit Gegenständen kam schneller als mit Zahlen.':'Die Regel hat es von Gegenständen auf Zahlen übertragen.');
+ vw.push('<span class="once">Eine Demo von wenigen Minuten zeigt keine Schulstoff-Lücken. Das ist Aufgabe von Teil 2.</span>');
+ // Denkweise
+ const dw=[];const pl=A.filter(r=>r.wrong[0]&&r.wrong[0].startsWith('plus')).length;
+ if(pl)dw.push(cnt(pl,'Erste Vermutung: Es kommt immer gleich viel dazu. Eine vernünftige Idee, bei zwei Murmeln stimmt sie sogar.'));
+ const p=S.uebers.path;if(p)dw.push('<span class="once">Eigene Angabe des Kindes: „'+{doppelt:'Es ist immer doppelt so viel',nochmal:'Die Zahl noch einmal dazu',probiert:'Ausprobiert und gezählt',kiste:'Mit der Kiste gelegt',weissnicht:'Weiß ich nicht genau'}[p]+'“. Ein Hinweis, keine Messung.</span>');
+ const tried=G.kl.pairs.filter(x=>x.w=='du').length;dw.push(cnt(tried,'An der Klappe selbst ausprobiert: '+tried+'-mal'+(tried?' ('+[...new Set(G.kl.pairs.filter(x=>x.w=='du').map(x=>x.i))].length+' verschiedene Mengen)':'')+'.'));
+ if(!dw.length)dw.push('Zu wenig gesehen.');
+ // Lernautonomie
+ const la=[];const pf=n(r=>r.partnerBeforeOwn);la.push(cnt(pf,'Hat in '+pf+' von 3 Szenen erst Mira und Tarek zugeschaut, bevor es selbst anfing. Zuschauen ist ein Einstieg, kein Abschreiben.'));
+ const hb=n(r=>r.helpBeforeOwn.length);la.push(cnt(hb,'Hat in '+hb+' von 3 Szenen Dinge im Raum genutzt, bevor es selbst probierte.'));
+ la.push(G.qn?cnt(G.qn,'Hat Kian '+G.qn+' Frage'+(G.qn>1?'n':'')+' gestellt.'):'<span class="once">Hat Kian keine Frage gestellt.</span>');
+ const stl=A.filter(r=>r.stall).map(r=>'„'+r.stall+'“');if(stl.length)la.push(cnt(stl.length,'Auf die Frage „Noch Zeit oder steckst du fest?“ antwortete es: '+stl.join(', ')+'.'));
+ // Passung
+ const pa=[];const first=A.map(r=>r.access[0]).filter(Boolean),fc={};first.forEach(f=>fc[f]=(fc[f]||0)+1);
+ const top=Object.entries(fc).sort((a,b)=>b[1]-a[1])[0];
+ if(top)pa.push(cnt(top[1],'Erster Griff in '+top[1]+' von 3 Szenen: '+TH[top[0]]+'.'));
+ const use=['handbuch','aufz','kiste','tafel'].map(t=>[t,A.reduce((s,r)=>s+(r.use[t]||0),0)]).filter(x=>x[1]);
+ pa.push(use.length?'Genutzt: '+use.map(x=>TH[x[0]]+' '+x[1]+'×').join(', ')+'.':'Keines der Dinge im Raum genutzt.');
+ pa.push('<span class="once">Stift und Papier: '+(G.paper=='ja'?'hat etwas aufgeschrieben oder gemalt':'nichts aufgeschrieben')+'.</span>');
+ // Zum Ausprobieren
+ const tip=[];
+ if(G.paper=='ja'||(S.klappe.use.kiste||0)+(S.uebers.use.kiste||0)>=2)tip.push('Mengen legen oder aufmalen lassen, bevor gerechnet wird (Knöpfe, Nudeln, Striche).');
+ if(pf>=2)tip.push('Zusammen mit Gleichaltrigen lernen lassen. Erst zuschauen dürfen, dann selbst.');
+ if(ask+A.reduce((s,r)=>s+r.auto,0)>=2)tip.push('Aufgaben kleiner machen, bevor es hängen bleibt, und dann wieder steigern.');
+ if(pl)tip.push('Bei einer falschen Antwort fragen: „Wie bist du darauf gekommen?“ Die Idee dahinter ist oft vernünftig.');
+ if(st.includes('nein'))tip.push('Einladen statt auffordern: „Magst du mal gucken?“');
+ if(mo>=2&&mh==0)tip.push('Fehlversuche nicht kommentieren. Es probiert von selbst weiter.');
+ if(!tip.length)tip.push('Fragen Sie Ihr Kind, wie es Fio verstanden hat. Zuhören, nicht korrigieren.');
+ const raw=G.log.map(e=>'<tr><td>'+e[0]+' s</td><td>'+(NAMES[e[1]]||e[1])+'</td><td>'+(TH[e[2]]||e[2])+'</td></tr>').join('');
+ const dim=(t,l)=>'<div class="dim"><div class="t">'+t+'</div>'+fmt(l)+'</div>';
+ return '<p class="sub">Logbuch · Bericht des Kontakt-Teams an die Crew</p><h2>'+kidLine+'</h2>'+
+ '<div class="card">'+say('Mira','„Ohne dich hätten wir das Klopfen nie verstanden.“')+say('Tarek','„Teil 2: Wir suchen Fios Geschwister. Bist du dabei?“')+'</div>'+
+ '<p class="sub" style="margin-top:18px">Für Erwachsene · Spiegel statt Note</p>'+
+ '<div class="card">'+dim('Selbstvertrauen',sv)+dim('Vorwissen &amp; Lücken',vw)+dim('Denkweise',dw)+dim('Lernautonomie',la)+dim('Passung',pa)+'</div>'+
+ '<div class="card"><div class="t sub">Zum Ausprobieren · Anregungen, keine Anweisungen</div>'+fmt(tip.slice(0,3))+'</div>'+
+ '<div class="note">Beobachtungen aus wenigen Minuten Spiel, keine Diagnose und kein Urteil über das Kind. Grau Geschriebenes kam nur einmal vor. Zeit wird nicht gewertet. An einem anderen Tag kann es anders aussehen.</div>'+
+ '<details><summary>Für die Jury: was das Spiel mitgeschrieben hat</summary><table><tr><th>Zeit</th><th>Szene</th><th>Ereignis</th></tr>'+raw+'</table></details>'+
+ '<button class="big" data-a="again">Noch einmal spielen</button>';
+}
+newGame();
+</script>
+</body>
+</html>
