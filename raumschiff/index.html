@@ -37,7 +37,7 @@ button:hover:not(:disabled){border-color:var(--teal)}button:disabled{opacity:.4;
 button.pri{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:600}
 button.big{width:100%;padding:16px;font-size:19px}
 /* Weiter-Knöpfe: deutlicher Pfeil nach rechts */
-button:is([data-a=wJury],[data-a=wCryo],[data-a=toBrief],[data-a=rStep],[data-a=bLook],[data-a=toScene1],[data-a=toKlappe],[data-a=toJump],[data-a=toUebers],[data-a=sEnd],[data-a=closeOv])::after{content:"→";display:inline-block;margin-left:.5em;font-weight:800;transform:scale(1.25)}
+button:is([data-a=toLi],[data-a=liNext],[data-a=wJury],[data-a=wCryo],[data-a=toBrief],[data-a=rStep],[data-a=bLook],[data-a=toScene1],[data-a=toKlappe],[data-a=toJump],[data-a=toUebers],[data-a=sEnd],[data-a=closeOv])::after{content:"→";display:inline-block;margin-left:.5em;font-weight:800;transform:scale(1.25)}
 .things{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:0 0 12px}
 .things button{padding:7px 1px;font-size:11px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:3px}
 .things button span{font-size:19px;line-height:1}
@@ -155,7 +155,7 @@ const FIO={};for(let n=1;n<=31;n++){let m=n,f=[];for(let q=2;m>1;q++)while(m%q==
 const BC={b:['#6fb6ea','#3f86bf'],g:['#5cbf86','#2f8a57'],v:['#9b7fd6','#6a4fa8'],a:['#f2bd4e','#b8861c'],p:['#ee7fb3','#b44a7f'],r:['#e8836a','#b3503a'],n:['#b08968','#7a5a3e'],s:['#7d8fa3','#4f6073'],l:['#b7cf4a','#7f9420'],o:['#e0a96d','#a8733a'],t:['#35c2b5','#1d8279']};
 const SCENES=['wake','gang','kontakt','klappe','uebers','end'];
 const PUZ=['kontakt','klappe','uebers'];
-const NAMES={steine:'Fios Steine',kontakt:'Scheibe',klappe:'Klappe',uebers:'Übersetzer',brief:'Ankunft'};
+const NAMES={lichter:'Fios Lichter',steine:'Fios Steine',kontakt:'Scheibe',klappe:'Klappe',uebers:'Übersetzer',brief:'Ankunft'};
 const TH={handbuch:'Bordhandbuch',aufz:'Bordaufzeichnung',kiste:'Kiste',tafel:'Tafel',partner:'Mira und Tarek probieren lassen',own:'selbst probiert',smaller:'kleiner gebeten',replay:'nochmal zeigen lassen',kian:'Kian gefragt',team:'mit Mira und Tarek überlegt'};
 
 /* ===== Töne (vom Browser erzeugt, keine Dateien) ===== */
@@ -197,9 +197,10 @@ let G,S;
 function rec(){return{own:0,access:[],partnerBeforeOwn:false,helpBeforeOwn:[],misses:0,lvl:0,lvlMiss:0,missThenOwn:0,missThenHelp:0,pend:false,wrong:[],safe:[],solvedTop:false,usedStairs:false,asked:0,auto:0,stall:null,stallAsked:false,skipped:false,path:null,pn:0,use:{},mode:null,kianBefore:0,kianDuring:0,team:null}}
 function newGame(){
  G={view:'wake',wake:0,seen:Date.now(),last:Date.now(),start:null,self:false,gang:{},k:null,busy:false,ov:null,paper:null,log:[],qn:0,qa:'',bq:-1,hook:null,brief:0,
-  kon:{phase:'echo',mine:0,shown:[],hist:[],msg:''},
+  kon:{stages:CFG.echoStages.slice(),phase:'echo',mine:0,shown:[],hist:[],msg:''},
   kl:{phase:'explore',where:[0,0,0],pairs:[],dots:[],out:0,msg:''},
   ue:{entry:'',tries:[],phase:null,msg:''},kiste:{open:false,pcs:[],groups:[]},
+  li:{round:0,col:0,mark:{},miss:0,phase:'look',msg:'',res:[],help:false,skipped:false},
   st:{choice:null,phase:'snake',mix:0,lvl:0,tw:{},ok:{},sel:null,miss:0,tries:0,asked:0,auto:0,team:false,msg:'',bTries:0,awayAt:null}};
  for(const n of CFG.steineGaps.concat(CFG.steineBonus))G.st.tw[n]=[];G.st.sel=CFG.steineSmall[0];
  for(let i=0;i<16;i++)G.kiste.pcs.push({t:i<8?'m':'s',x:KSLOT(i)[0],y:KSLOT(i)[1],in:true});
@@ -207,7 +208,7 @@ function newGame(){
  lastSv='';render();
 }
 const R=()=>S[G.k];
-const ECHO=()=>CFG.echoStages[G.kon.echoI||0];
+const ECHO=()=>G.kon.stages[G.kon.echoI||0];
 /* Sätze stapeln sich, nichts verschwindet von selbst. Geleert wird nur, wenn das Kind (oder ein Partner auf seinen Wunsch) etwas Neues tut. */
 function add(o,t){o.msg=o.msg?o.msg+'\u0001'+t:t}
 const msgs=(m,def)=>{const L=(m||def||'').split('\u0001');return '<div class="msgs">'+L.map((t,i)=>'<p'+(i<L.length-1?' class="old"':'')+'>'+t+'</p>').join('')+'</div>'};
@@ -352,7 +353,9 @@ async function evalKnock(n,who){
  if(!who){if(k.phase=='echo')ev('Probelauf');else access('own')}
  const finish=()=>{k.mine=0;drawMine()};
  if(k.phase=='echo'){
-  if(n==ECHO()&&(k.echoI||0)<CFG.echoStages.length-1){k.echoI=(k.echoI||0)+1;k.echoOk=(k.echoOk||0)+(who?0:1);mood('happy');add(k,(who?who+' klopft zurück. ':'')+'Fio klatscht in die Hände.');finish();render();await wait(1500);add(k,'Jetzt klopft Fio '+['','einmal','zweimal','dreimal','viermal'][ECHO()]+'.');render();await playPattern([ECHO()]);return afterTurn(who)}
+  /* Hat ein Partner die letzte Echo-Stufe gelöst, bekommt das Kind eine fast gleiche (eins mehr) */
+  if(n==ECHO()&&who&&(k.echoI||0)==k.stages.length-1)k.stages.push(ECHO()+1);
+  if(n==ECHO()&&(k.echoI||0)<k.stages.length-1){k.echoI=(k.echoI||0)+1;k.echoOk=(k.echoOk||0)+(who?0:1);mood('happy');add(k,(who?who+' klopft zurück. ':'')+'Fio klatscht in die Hände.');finish();render();await wait(1500);add(k,'Jetzt klopft Fio '+['','einmal','zweimal','dreimal','viermal'][ECHO()]+'.');render();await playPattern([ECHO()]);return afterTurn(who)}
   if(n==ECHO()){if(!who)k.echoOk=(k.echoOk||0)+1;mood('happy');add(k,(who?who+' klopft zurück. ':'')+'Fio klatscht in die Hände, die Punkte auf seiner Haut leuchten auf.');finish();k.phase='seq';render();await wait(2000);add(k,'Fio klopft noch einmal. Diesmal anders.');render();await playPattern(CFG.seq[0]);return afterTurn(who)}
   mood('tilt');add(k,'Fio legt den Kopf schief. Es klopft noch einmal.');render();await wait(900);finish();await playPattern([ECHO()]);return afterTurn(who);
  }
@@ -447,6 +450,32 @@ function kPlace(i,p){const k=G.kiste.pcs[i];if(inR(p,KMAT)){k.x=Math.max(KMAT.x+
 function kTap(i){const k=G.kiste.pcs[i];if(k.in){const n=G.kiste.pcs.filter(q=>!q.in).length;kPlace(i,{x:KMAT.x+30+(n%6)*34,y:KMAT.y+30+Math.floor(n/6)*36})}else kPlace(i,{x:-1,y:-1})}
 function kGroups(){const P=G.kiste.pcs.filter(q=>!q.in),seen=new Set(),out=[];P.forEach((p,i)=>{if(seen.has(i))return;const st=[i],grp=[];seen.add(i);while(st.length){const j=st.pop();grp.push(P[j]);P.forEach((q,k)=>{if(!seen.has(k)&&Math.hypot(q.x-P[j].x,q.y-P[j].y)<30){seen.add(k);st.push(k)}})}
  const m=grp.filter(q=>q.t=='m').length,s=grp.filter(q=>q.t=='s').length;out.push((m?m+' Murmel'+(m>1?'n':''):'')+(m&&s?' + ':'')+(s?s+' Stein'+(s>1?'e':''):''))});return out}
+
+
+/* ===== Fios Lichter: "Sind das gleich viele?" Wie das Kind Mengen sieht ===== */
+const TRI=(x,y)=>[[x,y-12],[x-11,y+8],[x+11,y+8]],FIVE=(x,y)=>[[x-14,y-14],[x+14,y-14],[x,y],[x-14,y+14],[x+14,y+14]],PAIR=(x,y)=>[[x-9,y],[x+9,y]];
+const LIR=[
+ {L:[-30,0,30].flatMap(y=>[-30,0,30].map(x=>[x,y])),R:[...TRI(-36,-34),...TRI(36,-34),...TRI(0,38)],eq:true,hl:[[3,3,3],[3,3,3]]},
+ {L:[...FIVE(-30,-28),...FIVE(30,30)],R:[...PAIR(-40,-46),...PAIR(20,-46),...PAIR(-20,0),...PAIR(40,0),...PAIR(-40,46),...PAIR(20,46)],eq:false,hl:[[5,5],[2,2,2,2,2,2]]}];
+const LICOL=['#ffd36b','#7fd1c7','#f29bc0','#a9c7ff','#c3e88d','#ffb07a'];
+function lichterSVG(){return `<svg viewBox="0 0 360 250" role="img" aria-label="Zwei Bilder aus Lichtpunkten auf der Scheibe">
+<defs><linearGradient id="lw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7cf9e"/><stop offset="1" stop-color="#e79a6c"/></linearGradient></defs>
+<rect width="360" height="250" fill="#9aa7ad"/><rect x="8" y="8" width="344" height="234" rx="22" fill="url(#lw)"/><rect x="8" y="8" width="344" height="234" rx="22" fill="#fff" opacity=".28"/>
+<path d="M180 22V196" stroke="#fff" stroke-width="2" stroke-dasharray="3 6" opacity=".8"/><g id="lpts"></g>
+<g transform="translate(104 176) scale(.42)">${fioSVG()}</g></svg>`}
+function drawLichter(){const g=$('#lpts');if(!g)return;const L=G.li,rd=LIR[Math.min(L.round,LIR.length-1)];let o='';
+ [['L',90,rd.L],['R',270,rd.R]].forEach(([sd,cx,P],si)=>{let gi=0,gk=0;P.forEach((p,i)=>{const k=sd+i,m=L.mark[k];let help='';
+  if(L.help){if(gk>=rd.hl[si][gi]){gi++;gk=0}gk++;help=LICOL[(gi+si*2)%LICOL.length]}
+  const fill=m!=null?LICOL[m]:help||'#fff8e0';
+  o+=`<g class="lp" data-k="${k}"><circle cx="${cx+p[0]}" cy="${105+p[1]}" r="16" fill="transparent"/><circle cx="${cx+p[0]}" cy="${105+p[1]}" r="8" fill="${fill}" stroke="${m!=null?'#7a4a12':'#fff'}" stroke-width="${m!=null?2:1.5}" style="filter:drop-shadow(0 0 4px #fff6c8)"/></g>`})});
+ g.innerHTML=o}
+function liTap(e){const L=G.li;if(L.phase!='look')return;const lp=e.target.closest('.lp');if(!lp)return;const k=lp.dataset.k;
+ if(L.mark[k]===L.col){delete L.mark[k];markUndo('Licht')}else{L.mark[k]=L.col;markDo()}L.taps=(L.taps||0)+1;sfx('tick');G.last=Date.now();drawLichter();render()}
+function liGroups(sd){const L=G.li,rd=LIR[L.round],P=sd=='L'?rd.L:rd.R,cnt={};let un=0;P.forEach((p,i)=>{const m=L.mark[sd+i];if(m==null)un++;else cnt[m]=(cnt[m]||0)+1});
+ const sz=Object.values(cnt).sort((a,b)=>b-a);if(!sz.length)return'nichts angetippt';if(sz.length==1&&!un)return'alle '+P.length+' in einer Farbe angetippt (vermutlich einzeln gezählt)';
+ return 'Gruppen '+sz.join('+')+(un?', '+un+' ohne Farbe':'')}
+function liKind(){const L=G.li,rd=LIR[L.round],t=['L','R'].map(sd=>{const P=sd=='L'?rd.L:rd.R,cnt={};let un=0;P.forEach((p,i)=>{const m=L.mark[sd+i];if(m==null)un++;else cnt[m]=(cnt[m]||0)+1});const n=Object.keys(cnt).length;return !n?'none':n==1&&!un?'single':n>=2?'groups':'partial'});
+ return t.includes('groups')?'groups':t.includes('single')?'single':t.includes('none')&&t[0]==t[1]?'none':'partial'}
 
 /* ===== Fios Steine (freiwillig, ganz am Ende) ===== */
 const stOpen=()=>G.st.phase=='main'||G.st.phase=='bonus';
@@ -623,7 +652,7 @@ const act={
  dWipe(){markUndo('Scheibe');G.kl.dots=[];sfx('wipe');drawFog();render()},
  klSmall(){smaller();G.kl.msg='Fio wischt die Scheibe frei und malt etwas Kleineres.';G.kl.dots=[];drawQ();render()},
  skip(){R().skipped=true;ev('weiter ohne Lösung');if(G.view=='kontakt')go('klappe');else if(G.view=='klappe')go('jump');else{G.ue.phase='path';render()}},
- toJump(){go('jump')},toUebers(){go('uebers')},
+ toJump(){go('jump')},toLi(){go('lichter')},toUebers(){go('uebers')},
  key(e){if(G.ue.entry.length<3&&myTurn()){G.ue.entry+=e.dataset.d;markDo();sfx('tick');G.last=Date.now();render()}},
  del(){markUndo('Ziffer');G.ue.entry=G.ue.entry.slice(0,-1);render()},
  uSend(){answerUebers()},
@@ -644,6 +673,18 @@ const act={
  coSmall(){R().team='Beispiele angeschaut, dann kleiner';G.ov=null;renderOv();if(G.k=='kontakt')act.kSmall();else if(G.k=='klappe')act.klSmall();else act.uSmall()},
  endC(e){G.st.choice=e.dataset.c;ev('Nach dem Erfolg: '+(e.dataset.c=='steine'?'Fios Steine angeschaut':'direkt zum Bericht'));if(e.dataset.c=='steine')go('steine');else render()},
  sCheck(){stCheck()},
+ liCol(){const L=G.li;L.col=(L.col+1)%LICOL.length;sfx('tick');render()},
+ liWipe(){G.li.mark={};markUndo('Lichter');sfx('wipe');drawLichter();render()},
+ liAns(e){const L=G.li,rd=LIR[L.round],eq=e.dataset.eq=='1',ok=eq==rd.eq;L.msg='';
+  const rec={r:L.round+1,L:liGroups('L'),R:liGroups('R'),kind:liKind(),ans:eq?'gleich':'nicht gleich',ok,miss:L.miss,help:L.help};ev('Fios Lichter Runde '+rec.r+': „'+rec.ans+'“'+(ok?'':' (Fio legt den Kopf schief)')+'; links '+rec.L+', rechts '+rec.R);
+  if(ok){mood('happy');sfx('chime');L.res.push(rec);add(L,'Fio leuchtet über das ganze Gesicht.');L.phase='how'}
+  else{L.miss++;mood('tilt');add(L,'Fio legt den Kopf schief und zeigt noch einmal auf beide Bilder.');if(L.miss>=2&&!L.help){L.help=true;add(L,'Dann lässt Fio seine Lichter in kleinen Häufchen aufleuchten, jedes Häufchen in einer Farbe.')}}
+  drawLichter();render()},
+ liHow(e){const L=G.li;L.res[L.res.length-1].how=e.dataset.h;ev('Fios Lichter, wie gesehen: '+e.dataset.h);L.msg='';
+  if(L.round<LIR.length-1){L.round++;L.mark={};L.col=0;L.miss=0;L.help=false;L.phase='look';add(L,'Fio wischt die Scheibe frei. Zwei neue Bilder leuchten auf.')}else{L.phase='done';add(L,'Fio drückt die Hand an die Scheibe, genau dort, wo deine ist.')}
+  drawLichter();render()},
+ liSkip(){G.li.skipped=true;ev('Fios Lichter: aufgehoben');go('jump')},
+ liNext(){go('jump')},
  sRows(e){const s=G.st;if(s.phase!='snake')return;s.who=e.dataset.w;ev('Fios Steine: in Zehnerreihen geschoben von '+(s.who=='ich'?'dem Kind':'Fio'));sfx('roll');const t0=performance.now();
   const step=t=>{s.mix=Math.min(1,(t-t0)/1100);drawSteine();if(s.mix<1)requestAnimationFrame(step);else{s.phase='main';render()}};requestAnimationFrame(step)},
  sBack(){const s=G.st;if(!s.sel||!s.tw[s.sel].length)return;markUndo('Baustein');s.tw[s.sel].pop();sfx('wipe');render()},
@@ -660,6 +701,7 @@ const act={
 function go(v){G.view=v;G.k=PUZ.includes(v)?v:G.k;G.pmsg='';G.last=Date.now();if(!G.t0)G.t0=Date.now();ev('Start '+(NAMES[v]||v));if(v=='klappe'||v=='uebers')sfx('door');render();scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){if(!b.disabled&&act[b.dataset.a])act[b.dataset.a](b);return}
  if(G.view=='steine')return stClick(e);
+ if(G.view=='lichter')return liTap(e);
  const o=e.target.closest('[data-o]');if(!o)return;if(G.view=='gang')return gangObj(o.dataset.o);if(G.view=='brief')return;
  if(o.dataset.o=='glass'){if(!e.target.closest('.mb'))glassTap(e);return}open(o.dataset.o)});
 document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.dataset&&e.target.dataset.o){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
@@ -675,7 +717,7 @@ const things=()=>'<div class="things">'+[['handbuch','▥','Hand­buch'],['aufz'
 act.th=b=>open(b.dataset.o);
 const modeCard=()=>'<div class="card">'+say('Tarek','„Wie machen wir’s?“')+'<div class="col"><button data-a="mode" data-m="me">Ich fang an</button><button data-a="mode" data-m="watch">Fangt ihr an, ich schau erst</button><button data-a="mode" data-m="alt">Wir wechseln uns ab</button></div></div>';
 const watchBar=()=>R().mode=='altwait'?'<button class="pri big" data-a="pTry"'+(G.busy?' disabled':'')+'>Ja, ihr seid dran</button><div class="row"><button data-a="altMe"'+(G.busy?' disabled':'')+'>Ich mach noch weiter</button></div>':'<button class="pri big" data-a="myturn"'+(G.busy?' disabled':'')+'>Ich bin dran</button><div class="row"><button data-a="pTry"'+(G.busy?' disabled':'')+'>Noch einer von euch</button></div>';
-function header(){const v=G.view,i=SCENES.indexOf(v=='jump'?'uebers':v=='brief'?'kontakt':v=='log'||v=='steine'?'end':v);
+function header(){const v=G.view,i=SCENES.indexOf(v=='lichter'?'klappe':v=='jump'?'uebers':v=='brief'?'kontakt':v=='log'||v=='steine'?'end':v);
  $('#hd').innerHTML='<span>ASTER</span><span class="tg"><button data-a="snd" aria-pressed="'+SND+'">'+(SND?'Ton an':'Ton aus')+'</button>'+(window.speechSynthesis?'<button data-a="tts" aria-pressed="'+TTS+'">'+(TTS?'Vorlesen an':'Vorlesen')+'</button>':'')+'</span><span class="dots">'+SCENES.map((s,j)=>'<i class="'+(v=='log'||j<i?'d':j==i?'c':'')+'"></i>').join('')+'</span>'}
 let lastSv='';
 function setSv(key,html){const sv=$('#sv');if(key===null){sv.hidden=true;lastSv='';return}sv.hidden=false;if(lastSv!==key){sv.innerHTML=html;lastSv=key;return true}}
@@ -707,11 +749,16 @@ function render(){
   {const tl=$('#tafl');if(tl)tl.style.opacity=c.pairs.length?.7:0}
   h='<p class="sub">Szene 2 · Die Klappe</p>'+things();
   if(!r.mode)h+='<div class="card"><p>Unter der Scheibe ist eine Klappe für Proben. Mira hat drei Murmeln in der Tasche und legt sie dir in die Hand.</p></div>'+modeCard();
-  else if(c.phase=='done')h+='<div class="card">'+msgs(c.msg)+say('Mira','„Kann es sein, dass es versucht, mit uns zu reden?“')+'</div><button class="pri big" data-a="toJump">Weiter</button>';
+  else if(c.phase=='done')h+='<div class="card">'+msgs(c.msg)+say('Mira','„Kann es sein, dass es versucht, mit uns zu reden?“')+'</div><button class="pri big" data-a="toLi">Weiter</button>';
   else{h+=(G.pmsg?'<div class="card">'+G.pmsg+'</div>':'')+'<div class="card">'+msgs(c.msg,'Was passiert, wenn ihr etwas in die Klappe legt?')+(myTurn()?'<p class="hint">'+(c.phase=='ask'?'Tipp auf die Scheibe, um Steine dazuzumalen. Antippen eines Steins wischt ihn weg.':'Zieh Murmeln aus deiner Hand in die Klappe oder tipp sie an. Tipp dann auf die Klappe.')+'</p>':'')+'</div>';
    if(!myTurn())h+=watchBar();
    else{if(c.phase=='ask')h+='<div class="card"><p class="hint" style="margin:0 0 4px">Deine Antwort auf der Scheibe:</p><div>'+(c.dots.length?K(c.dots.length):'<span class="hint">noch nichts gemalt</span>')+'</div><button class="pri big" data-a="dSend"'+(c.dots.length&&!G.busy?'':' disabled')+' style="margin-top:8px">Fio zeigen</button><div class="row"><button data-a="dWipe"'+(c.dots.length?'':' disabled')+'>Alles wegwischen</button>'+(r.lvl<CFG.klappeQ.length-1?'<button data-a="klSmall">Kleiner, bitte</button>':'')+'</div></div>';
     h+='<div class="row"><button data-a="hatch"'+(c.where.some(x=>x)&&!G.busy?'':' disabled')+'>Klappe zu</button><button data-a="mBack"'+(c.where.some(x=>x)&&!G.busy?'':' disabled')+'>Murmeln zurücknehmen</button>'+(canSkip()?'<button data-a="skip">Erst mal weiter</button>':'')+'</div>'}}}
+ else if(v=='lichter'){setSv('lichter',lichterSVG());drawLichter();const L=G.li;
+  h='<p class="sub">Zwischenspiel · Fios Lichter</p><div class="card">'+(L.round==0&&L.phase=='look'&&!L.msg?'<p>Am Abend sitzt Fio vorn an der Scheibe. Auf dem beschlagenen Glas lässt es zwei Bilder aus Lichtpunkten aufleuchten. Es zeigt auf das linke, dann auf das rechte.</p>'+say('Tarek','„Ich glaub, Fio fragt: Sind das gleich viele?“'):msgs(L.msg));
+  if(L.phase=='look')h+='<p class="hint">Du kannst Lichter antippen und so in Farben einteilen, musst aber nicht. „Neue Farbe“ fängt eine neue Gruppe an.</p></div><div class="row"><button class="pri" data-a="liAns" data-eq="1">Gleich viele</button><button class="pri" data-a="liAns" data-eq="0">Nicht gleich viele</button></div><div class="row"><button data-a="liCol">Neue Farbe <span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;background:'+LICOL[(L.col+1)%LICOL.length]+'"></span></button><button data-a="liWipe"'+(Object.keys(L.mark).length?'':' disabled')+'>Farben weg</button></div><button data-a="liSkip" style="width:100%">Das heben wir uns auf</button>';
+  else if(L.phase=='how')h+=say('Mira','„Wie hast du’s gesehen?“')+'</div><div class="col">'+[['gezählt','Gezählt, einen nach dem anderen'],['gruppen','In kleinen Gruppen gesehen'],['sofort','Einfach gesehen'],['weissnicht','Weiß ich nicht genau']].map(x=>'<button data-a="liHow" data-h="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>';
+  else h+='</div><button class="pri big" data-a="liNext">Weiter</button>'}
  else if(v=='jump'){setSv(null);h='<div class="card" style="text-align:center;padding:40px 16px"><p class="sub">Zeitsprung</p><h2>Einige Tage später</h2><p>Jeden Abend sitzen Crew und Kinder zusammen und erzählen sich, was Fio gemacht hat. Tarek und die Technikerin haben einen Übersetzer gebaut. Er zeigt, was Fio meint, in den Zeichen der Crew.</p></div><button class="pri big" data-a="toUebers">Weiter</button>'}
  else if(v=='uebers'){setSv('uebers',roomSVG('uebers'));const u=G.ue,r=R(),q=CFG.uebersQ[r.lvl];
   {const tl=$('#tafl');if(tl)tl.style.opacity=.7}
@@ -738,11 +785,14 @@ function render(){
 }
 
 /* ===== Comic-Sprechblasen: Gesprochenes steht im Bild bei der Figur ===== */
-const BUBV=['gang','brief','kontakt','klappe','uebers','steine'];let BUBS=[];
+const BUBV=['gang','brief','kontakt','klappe','uebers'];let BUBS=[];
 function anchors(){const v=G.view,room={Mira:[44,236],Tarek:[316,236],Kian:G.kianGone?[361,110]:[322,104],Rask:v=='brief'&&G.brief==0?[112,92]:[-1,120]};
  if(v=='gang')return GIMG?{Rask:[256,78],Kian:[128,92],Mira:[46,142],Tarek:[316,142]}:{Rask:[204,88],Kian:[258,96],Mira:[44,196],Tarek:[316,196]};
+ if(v=='lichter')return{Mira:[-1,180],Tarek:[361,180],Kian:[361,40],Rask:[-1,100]};
  if(v=='steine')return{Mira:[-1,240],Tarek:[361,240],Kian:[361,60],Rask:[-1,120]};return room}
 function takeBubbles(h){BUBS=[];if(!BUBV.includes(G.view)||!$('#sv svg'))return h;
+ /* Während das Kind an einem Rätsel arbeitet, bleibt das Bild frei: Gespräche stehen dann unten im Text */
+ if(PUZ.includes(G.view)&&R().mode&&!done())return h;
  h=h.replace(/<p class="say(?: adult)?"><b>(Mira|Tarek|Kian|Rask):<\/b> ([\s\S]*?)<\/p>/g,(m,n,t)=>{BUBS.push([n,t]);return ''}).replace(/<b>(Mira|Tarek|Kian|Rask):<\/b> („[^“]*“)/g,(m,n,t)=>{BUBS.push([n,t]);return ''});
  for(let i=0;i<3;i++)h=h.replace(/<p(?: class="old")?>\s*(?:<br>\s*)*<\/p>/g,'').replace(/<div class="msgs">\s*<\/div>/g,'').replace(/<div class="card">\s*<\/div>/g,'');return h}
 function placeBubbles(){const L=$('#bubs'),sv=$('#sv svg'),W0=$('#svw');L.innerHTML='';W0.style.paddingBottom='';if(!BUBS.length||!sv||$('#sv').hidden)return;
@@ -773,7 +823,7 @@ function logbuch(){
  sv.push('<span class="once">Start: '+({'ja':'hat gleich zugesagt','mehr→ja':'wollte erst mehr wissen, dann ja'}[st]||'Antwort beim Aufwachen: „'+st.replace(/→/g,' → ')+'“')+'. Einmalige Beobachtung.</span>');
  const st2=G.st;if(st2.choice)sv.push('<span class="once">Nach dem Erfolg: '+(st2.choice=='steine'?'wollte noch sehen, was Fio baut (freiwillige Knobelei)':'ist direkt zum Bericht gegangen')+'. Einmalige Beobachtung, beides ist in Ordnung.</span>');
  if(st2.awayAt)sv.push('<span class="once">Fios Steine '+st2.awayAt+' aufgehoben. Aufhören dürfen ist Teil des Spiels.</span>');
- if(G.kon.echoOk)sv.push('<span class="once">Aufwärmen an der Scheibe: '+G.kon.echoOk+' von '+CFG.echoStages.length+' Echo-Etappen selbst zurückgeklopft (Probelauf, zählt nicht).</span>');
+ if(G.kon.echoOk)sv.push('<span class="once">Aufwärmen an der Scheibe: '+G.kon.echoOk+' von '+G.kon.stages.length+' Echo-Etappen selbst zurückgeklopft (Probelauf, zählt nicht).</span>');
  const mo=A.reduce((s,r)=>s+r.missThenOwn,0),mh=A.reduce((s,r)=>s+r.missThenHelp,0),ms=A.reduce((s,r)=>s+r.misses,0);
  if(ms==0)sv.push('Kein Fehlversuch. Wie das Kind mit Rückschlägen umgeht, war deshalb nicht zu sehen.');
  else sv.push(cnt(mo+mh,'Nach einem Fehlversuch hat es '+mo+'-mal selbst weiterprobiert und '+mh+'-mal zuerst etwas anderes genutzt (Hilfe, kleinere Aufgabe, Partner).'));
@@ -789,6 +839,7 @@ function logbuch(){
  if(st2.choice=='steine'){const okN=CFG.steineGaps.filter(n=>st2.ok[n]).length;dw.push('<span class="once">Fios Steine: '+okN+' von '+CFG.steineGaps.length+' Lücken gefüllt'+(st2.help?(st2.asked?', nach eigener Bitte um eine kleinere Stufe':', mit einer kleineren Stufe'):'')+(st2.team?', mit Mira und Tarek überlegt':'')+'. Zusatzrätsel '+CFG.steineBonus+': '+(st2.ok[CFG.steineBonus]?'gelöst':st2.bonusSeen?'versucht':'nicht angefangen')+'. Hier steckt Verdoppeln in einer neuen Form (ein blauer Stein mehr).'+(st2.saw?' Auf „Fällt dir was auf?“ wählte es: „'+st2.saw+'“.':'')+'</span>')}
  const vk=TR.near+TR.quick;dw.push(vk?cnt(vk,'Wahrscheinliche Verklicker: '+vk+' ('+TR.near+'-mal knapp neben einem Ziel getippt, '+TR.quick+'-mal etwas innerhalb von 1,5 Sekunden wieder zurückgenommen). Sie zählen nicht als Fehlversuch. Ob Eile, Feinmotorik oder Ausprobieren dahintersteckt, lässt sich daraus nicht ablesen.'):'<span class="once">Keine wahrscheinlichen Verklicker bemerkt.</span>');
  if(G.kiste.groups.length)dw.push(cnt(G.kiste.groups.length,'Auf der Matte gelegt: '+G.kiste.groups.map(x=>(NAMES[x.k]||x.k)+': '+x.g.join(', ')).join('; ')+'. Beschreibung, keine Wertung.'));
+ const LR=G.li.res;if(LR.length)dw.push(cnt(LR.length,'Fios Lichter („Sind das gleich viele?“): '+LR.map(x=>'Runde '+x.r+': links '+x.L+', rechts '+x.R+(x.how?'; eigene Angabe: '+{gezählt:'gezählt',gruppen:'in Gruppen gesehen',sofort:'einfach gesehen',weissnicht:'weiß nicht'}[x.how]:'')+(x.help?'; nach Fios Häufchen-Hilfe':'')).join(' · ')+'.'));else if(G.li.skipped)dw.push('<span class="once">Fios Lichter aufgehoben.</span>');
  const mine=G.kl.pairs.filter(x=>x.w=='du');dw.push(cnt(mine.length,'An der Klappe selbst ausprobiert: '+mine.length+'-mal'+(mine.length?' ('+new Set(mine.map(x=>x.i)).size+' verschiedene Mengen)':'')+'.'));
  const la=[];const wc=n(r=>r.watchChoice),me=n(r=>r.mode&&!r.watchChoice&&r.mode!='alt'),al=n(r=>r.mode=='alt');
  la.push(cnt(Math.max(wc,al,me>=2?2:me),'„Wie machen wir’s?“ In '+me+' von 3 Szenen selbst angefangen, in '+wc+' den anderen den Vortritt gelassen, in '+al+' abgewechselt. Vortritt lassen kann Vorsicht sein, Höflichkeit oder Lernen durch Zuschauen.'));
@@ -815,9 +866,13 @@ function logbuch(){
  if(pl>=2)hy('Die erste Vermutung war '+pl+'-mal: „Es kommt immer gleich viel dazu.“','Es denkt zuerst an Dazuzählen (plus). Verdoppeln als eigene Idee ist noch neu.','Zwei Beispiele nebeneinander legen und fragen: „Was ist gleich, was ist anders?“ Nicht die Regel nennen.');
  if(kisteN+(G.paper=='ja'?1:0)>=2||G.kiste.groups.length>=2)hy('Es hat '+(kisteN?'die Kiste '+kisteN+'-mal genutzt':'')+(kisteN&&G.paper=='ja'?' und ':'')+(G.paper=='ja'?'auf Papier gemalt':'')+'.','Dinge zum Anfassen oder Aufmalen helfen ihm beim Denken.','Mengen legen oder aufmalen lassen, bevor gerechnet wird (Knöpfe, Nudeln, Striche).');
  if(solvedN>=2)hy('Die Verdopplungsregel hat es an '+solvedN+' Stellen ohne kleinere Stufe gelöst ('+SOLV.join(', ')+').','Es hat die Regel verstanden und kann sie in neue Formen übertragen.','Verdoppeln im Alltag suchen lassen (Socken, Schuhe, Eierkarton) und als Nächstes Halbieren anbieten.');
+ {const LR=G.li.res,kG=LR.filter(x=>x.kind=='groups'||x.how=='gruppen').length,kS=LR.filter(x=>x.kind=='single'||x.how=='gezählt').length,kN=LR.filter(x=>x.kind=='none'&&(x.how=='sofort')).length;
+  if(kG>=2)hy('Bei Fios Lichtern hat es in beiden Runden in Gruppen geschaut (eingefärbt oder selbst so angegeben).','Es sieht Mengen in Bündeln, statt jedes Teil einzeln zu zählen. Darauf lassen sich Rechenwege bauen.','Würfel- und Fünferbilder kurz zeigen und fragen: „Wie hast du es gesehen?“ Verschiedene Wege nebeneinander stehen lassen.');
+  else if(kS>=2)hy('Bei Fios Lichtern hat es in beiden Runden einzeln gezählt.','Es sichert sich ab, indem es jedes Teil zählt. Das ist zuverlässig, aber langsam, wenn Zahlen größer werden.','Punktebilder in Zweier- und Fünfergruppen legen und fragen: „Siehst du es auch, ohne zu zählen?“');
+  else if(kN>=2)hy('Bei Fios Lichtern hat es in beiden Runden ohne Antippen geantwortet und angegeben, es „einfach gesehen“ zu haben.','Es erfasst kleine Mengen auf einen Blick.','Größere Punktebilder anbieten und nach dem Weg fragen, damit der Blick in Worte kommt.')}
  if(G.qn>=2)hy('Es hat Kian '+G.qn+' Fragen gestellt.','Es holt sich Klarheit, bevor es loslegt.','Fragen ausdrücklich willkommen heißen: „Welche Fragen könnte man hier haben?“');
  if(vk>=2)hy('Es gab '+vk+' wahrscheinliche Verklicker.','Es handelt schnell, oder die Bedienung war ungewohnt. Was davon zutrifft, zeigt das Spiel nicht.','Beim nächsten Mal daneben sitzen und schauen, ob es hastig ist oder ob Maus oder Finger Mühe machen.');
- const NO=['Selbstvertrauen (wie sehr es an sich glaubt): Die Demo sieht dazu nur Einzelnes (Start, Wahl nach dem Erfolg).','Tempo und Ausdauer: Zeit wird bewusst nicht gewertet.','Schulstoff-Lücken: Dafür sind die Aufgaben zu wenige und zu ähnlich.','Rechenweg: Ob es verdoppelt oder zweimal zählt, sagt nur das Kind selbst („Wie gewusst?“).'];
+ const NO=['Selbstvertrauen (wie sehr es an sich glaubt): Die Demo sieht dazu nur Einzelnes (Start, Wahl nach dem Erfolg).','Tempo und Ausdauer: Zeit wird bewusst nicht gewertet.','Schulstoff-Lücken: Dafür sind die Aufgaben zu wenige und zu ähnlich.','Rechenweg beim Verdoppeln: Ob es verdoppelt oder zweimal zählt, sagt nur das Kind selbst („Wie gewusst?“). Wie es Mengen sieht, zeigen Fios Lichter.'];
  const raw=G.log.map(e=>'<tr><td>'+e[0]+' s</td><td>'+(NAMES[e[1]]||e[1])+'</td><td>'+(TH[e[2]]||e[2])+'</td></tr>').join('');
  const dim=(t,l)=>'<div class="dim"><div class="t">'+t+'</div>'+fmt(l)+'</div>';
  return '<p class="sub">Logbuch · Bericht des Kontakt-Teams an die Crew</p><h2>'+kidLine+'</h2>'+
