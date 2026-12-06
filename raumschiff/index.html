@@ -37,7 +37,7 @@ button:hover:not(:disabled){border-color:var(--teal)}button:disabled{opacity:.4;
 button.pri{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:600}
 button.big{width:100%;padding:16px;font-size:19px}
 /* Weiter-Knöpfe: deutlicher Pfeil nach rechts */
-button:is([data-a=toLi],[data-a=liNext],[data-a=wJury],[data-a=wCryo],[data-a=toBrief],[data-a=rStep],[data-a=bLook],[data-a=toScene1],[data-a=toKlappe],[data-a=toJump],[data-a=toUebers],[data-a=sEnd],[data-a=closeOv])::after{content:"→";display:inline-block;margin-left:.5em;font-weight:800;transform:scale(1.25)}
+button:is([data-a=intro],[data-a=toLi],[data-a=liNext],[data-a=wJury],[data-a=wCryo],[data-a=toBrief],[data-a=rStep],[data-a=bLook],[data-a=toScene1],[data-a=toKlappe],[data-a=toJump],[data-a=toUebers],[data-a=sEnd],[data-a=closeOv])::after{content:"→";display:inline-block;margin-left:.5em;font-weight:800;transform:scale(1.25)}
 .things{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:0 0 12px}
 .things button{padding:7px 1px;font-size:11px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:3px}
 .things button span{font-size:19px;line-height:1}
@@ -70,6 +70,7 @@ body.away #app{filter:grayscale(1);opacity:.45}
 .cb.dn::before{bottom:-14px;margin-left:-9px;border-width:14px 9px 0;border-top-color:#2b2724}.cb.dn::after{bottom:-10px;margin-left:-6px;border-width:11px 6px 0;border-top-color:#fff}
 .cb.up::before{top:-14px;margin-left:-9px;border-width:0 9px 14px;border-bottom-color:#2b2724}.cb.up::after{top:-10px;margin-left:-6px;border-width:0 6px 11px;border-bottom-color:#fff}
 .cb.off{border-style:dashed}.cb.off::before,.cb.off::after{display:none}
+.mbtn{display:flex;flex-direction:column;gap:6px;margin-top:6px}.mbtn button{font-size:14px;padding:7px 10px;text-align:left}.cb .mbtn button{pointer-events:auto;font-size:13px;padding:6px 9px}
 @media(max-width:420px){.cb{font-size:13px;padding:4px 8px 6px}}
 /* Kryokapsel: die Scheibe ist ein Bildschirm */
 .pod{position:relative;margin:4px 0 14px;padding:16px 14px 26px;border-radius:44px;background:linear-gradient(#e3e9eb,#b9c5ca);border:3px solid #9aa7ad;box-shadow:0 6px 0 #9aa7ad,0 10px 24px #1f2a3022}
@@ -98,7 +99,7 @@ body.away #app{filter:grayscale(1);opacity:.45}
 .fb{transform-box:fill-box;transform-origin:50% 100%}
 #fio.happy .fb{animation:joy 1.1s ease}
 @keyframes joy{0%{transform:none}20%{transform:translateY(-20px) scaleX(.15)}45%{transform:translateY(-26px) scaleX(-1)}70%{transform:translateY(-14px) scaleX(.15)}100%{transform:none}}
-#fio .spot{fill:#c3b2ea;transition:fill .3s}#fio.happy .spot,#fio.glow .spot{fill:#fff3a0;stroke:#ffcf4d;stroke-width:1.5}
+#fio .spot{fill:#c3b2ea;transition:fill .3s}#fio .spot.on{fill:#fff3a0;stroke:#ffcf4d;stroke-width:1.5}#fio.happy .spot,#fio.glow .spot{fill:#fff3a0;stroke:#ffcf4d;stroke-width:1.5}
 .gl{transform-box:fill-box;transition:transform .4s}.gL{transform-origin:100% 50%}.gR{transform-origin:0 50%}#fio.happy .gl{transform:scale(1.3)}
 #fio .mh{display:none}#fio.happy .mh{display:inline}#fio.happy .mn{display:none}
 .hand{transition:transform .12s;transform-box:fill-box;transform-origin:50% 100%}#fio.knock .hand{transform:translateY(-6px) scale(1.12)}
@@ -227,10 +228,11 @@ function levels(){return G.k=='kontakt'?CFG.seq:G.k=='klappe'?CFG.klappeQ:CFG.ue
 function miss(guess){
  const r=R();r.misses++;r.lvlMiss++;r.pend=true;
  if(guess!=null&&r.lvl==0){const q=levels()[0];r.wrong.push(guess==q+2?'plus2':guess==q+3?'plus3':guess==q+1?'plus1':'anders')}
+ if(r.lvlMiss>=2&&!r.offered){r.offered=true;r.offerNow=true;return 'stay'}
  if(r.lvlMiss>=2&&r.lvl<levels().length-1){r.lvl++;r.lvlMiss=0;r.auto++;r.usedStairs=true;return 'down'}
  return 'stay';
 }
-function hit(){const r=R();r.lvlMiss=0;if(r.lvl==0){r.solvedTop=true;return 'top'}r.safe.push(levels()[r.lvl]);r.lvl=0;return 'up'}
+function hit(){const r=R();r.lvlMiss=0;r.chaos=0;if(r.lvl==0){r.solvedTop=true;return 'top'}r.safe.push(levels()[r.lvl]);r.lvl=0;return 'up'}
 function smaller(){const r=R();if(r.lvl>=levels().length-1)return;access('smaller');r.asked++;r.usedStairs=true;r.lvl++;r.lvlMiss=0}
 const canSkip=()=>R().misses>=5;
 const canSmall=()=>{const r=R();return G.k=='kontakt'?G.kon.phase=='seq'&&r.lvl==0:G.k=='klappe'?G.kl.phase=='ask'&&r.lvl<CFG.klappeQ.length-1:!G.ue.phase&&r.lvl<CFG.uebersQ.length-1};
@@ -252,7 +254,7 @@ function fioSVG(){const gill=(s)=>`<g ${s>0?'transform="translate(360 0) scale(-
 <circle cx="218" cy="123" r="6" fill="#f6e4dc" stroke="#c89a8c"/><path d="M214 118l-2-5M218 117v-6M222 118l2-5" stroke="#f6e4dc" stroke-width="3.2" stroke-linecap="round"/></g>
 </g></g>`}
 function kid(x,y,hair,body,flip,lbl){return `<g transform="translate(${x} ${y})${flip?' scale(-1 1)':''}"><path d="M-30 48c0-26 12-36 30-36s30 10 30 36z" fill="${body}"/><path d="M-30 48c0-26 12-36 30-36s30 10 30 36" fill="none" stroke="#00000030" stroke-width="1.2"/><path d="M-11 15q11 7 22 0" stroke="#e8f1f2" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M-4 19l14 29" stroke="#e8f1f2" stroke-width="1.6" opacity=".55"/><circle cx="14" cy="28" r="3.2" fill="#9ff3e6" stroke="#ffffff" stroke-width="1"/><circle cx="0" cy="0" r="17" fill="#c99a7a"/>${hair}</g><text class="lab" x="${x}" y="${y+44}" style="fill:#fff">${lbl}</text>`}
-const MIRA=(x,y)=>kid(x,y,'<path d="M-19 0c-2-18 8-24 19-24s21 6 19 24c-4-8-10-12-19-12s-15 4-19 12z" fill="#3a2a22"/><circle cx="-19" cy="6" r="7" fill="#3a2a22"/><circle cx="19" cy="6" r="7" fill="#3a2a22"/><path d="M-17-14h34" stroke="#c9603d" stroke-width="3"/>','#3d6fb0',false,'MIRA');
+const MIRA=(x,y)=>kid(x,y,'<path d="M-18-4c-7 12-7 28-3 40h9c-3-12-3-26 1-36zM18-4c7 12 7 28 3 40h-9c3-12 3-26-1-36z" fill="#3a2a22"/><path d="M-18-2c-2-16 8-24 18-24s20 8 18 24c-5-7-11-11-18-11s-13 4-18 11z" fill="#3a2a22"/><rect x="8" y="-17" width="8" height="4" rx="2" fill="#c9603d" transform="rotate(-20 12 -15)"/>','#3d6fb0',false,'MIRA');
 const TAREK=(x,y)=>kid(x,y,'<path d="M-17-4c0-14 8-20 17-20s17 6 17 20c-5-6-10-8-17-8s-12 2-17 8z" fill="#1d1d1d"/>','#1f7a78',true,'TAREK');
 function kianSVG(x,y,plain){return `<g ${plain?'':'class="hs" data-o="kian" tabindex="0" role="button" aria-label="Kian fragen"'}><g transform="translate(${x} ${y})">
 <rect x="-9" y="62" width="7" height="44" rx="3" fill="#3b3f52"/><rect x="2" y="62" width="7" height="44" rx="3" fill="#3b3f52"/>
@@ -309,13 +311,12 @@ function wakeSVG(open){return `<svg viewBox="0 0 360 200" role="img" aria-label=
 <text x="190" y="39" fill="#bfe9e1" font-size="10" text-anchor="middle" font-family="monospace">${open?'STÖRUNG':'ANFRAGE'}</text>
 <rect x="60" y="166" width="240" height="8" rx="4" fill="#b5c1c6"/></svg>`}
 /* Test 5. Dez: Gang mit gemaltem Hintergrund (Gemini-Bild von Andreia). Umschaltbar, der alte Gang bleibt. */
-let GIMG=true;
 function gangImgSVG(){const sc=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})">${c}</g>`;
  return `<svg viewBox="0 0 360 201" role="img" aria-label="Gang durch das Schiff"><image href="gang.jpg" x="0" y="0" width="360" height="201" preserveAspectRatio="none"/>
 <g class="hs" data-o="bullauge" tabindex="0" role="button" aria-label="Bullauge"><ellipse class="hl" cx="58" cy="94" rx="34" ry="54"/><path d="M50 110l10-6 8 4-6 8z" fill="#c9603d" opacity=".9"/></g>
 <g class="hs" data-o="aushang" tabindex="0" role="button" aria-label="Aushang"><rect class="hl" x="270" y="48" width="61" height="85" rx="3"/><g transform="rotate(-3 300 88)"><rect x="285" y="64" width="32" height="40" fill="#fffdf6" stroke="#c9603d" stroke-width="1.5"/><rect x="285" y="64" width="32" height="8" fill="#c9603d"/><path d="M289 79h24M289 85h20M289 91h23M289 97h16" stroke="#9aa7ad" stroke-width="1.5"/></g></g>
 <g class="hs" data-o="tuer" tabindex="0" role="button" aria-label="Tür zur Scheibe"><circle class="hl" cx="186" cy="104" r="29"/></g>
-<ellipse cx="128" cy="166" rx="14" ry="3.5" fill="#6b4a2a" opacity=".22"/><ellipse cx="244" cy="178" rx="24" ry="5" fill="#6b4a2a" opacity=".22"/>${sc(128,96,.62,kianSVG(0,0,1))}${sc(244,62,.78,raskFront(0,0))}
+<ellipse cx="120" cy="176" rx="20" ry="4.5" fill="#6b4a2a" opacity=".22"/><ellipse cx="244" cy="178" rx="24" ry="5" fill="#6b4a2a" opacity=".22"/>${sc(120,84,.84,kianSVG(0,0,1))}${sc(244,62,.78,raskFront(0,0))}
 ${sc(46,160,.8,MIRA(0,0))}${sc(316,160,.8,TAREK(0,0))}</svg>`}
 function gangSVG(){return `<svg viewBox="0 0 360 260" role="img" aria-label="Gang durch das Schiff">
 <rect width="360" height="260" fill="#e7ecee"/><path d="M0 0L120 60V170L0 230ZM360 0L240 60V170L360 230Z" fill="#d5dde0"/><rect x="120" y="60" width="120" height="110" fill="#f1f4f5"/>
@@ -342,14 +343,17 @@ async function playPattern(groups){
 }
 
 /* ===== Szene 1: Klopfen ===== */
-function drawMine(){clear('mine');const n=G.kon.mine;for(let i=0;i<n;i++)dot('mine',180-(n-1)*7+i*14,156,'#3d6fb0',5)}
+/* Kind darf mit Pausen klopfen: Pause über 650 ms = neue Gruppe */
+function mineGroups(){const T=(G.kon.mineT||[]).slice(0,G.kon.mine),g=[];T.forEach((t,i)=>{if(!i||t-T[i-1]>650)g.push(1);else g[g.length-1]++});return g}
+function mineXs(){const g=mineGroups(),xs=[];let x=0;g.forEach((c,gi)=>{if(gi)x+=12;for(let j=0;j<c;j++){xs.push(x);x+=14}});const w=Math.max(0,x-14);return xs.map(v=>180-w/2+v)}
+function drawMine(){clear('mine');const k=G.kon;k.mineT=(k.mineT||[]).slice(0,k.mine);mineXs().forEach(x=>dot('mine',x,156,'#3d6fb0',5))}
 function knock(){
  if(G.view!='kontakt'||G.busy||G.kon.phase=='done'||!myTurn())return;
- const k=G.kon;if(k.mine>=12||Date.now()-(k.lastT||0)<90)return;k.lastT=Date.now();k.mine++;markDo();G.last=Date.now();sfx('me');drawMine();
- const x=180-(k.mine-1)*7+(k.mine-1)*14;$('#mine').insertAdjacentHTML('beforeend',`<circle class="rip" cx="${x}" cy="156" r="4" fill="none" stroke="#3d6fb0"/>`);render();
+ const k=G.kon;if(k.mine>=12||Date.now()-(k.lastT||0)<90)return;k.lastT=Date.now();k.mineT=(k.mineT||[]).slice(0,k.mine);k.mineT.push(k.lastT);k.mine++;markDo();G.last=Date.now();sfx('me');drawMine();
+ const xs=mineXs(),x=xs[xs.length-1];$('#mine').insertAdjacentHTML('beforeend',`<circle class="rip" cx="${x}" cy="156" r="4" fill="none" stroke="#3d6fb0"/>`);render();
 }
 async function evalKnock(n,who){
- const k=G.kon,r=R();k.msg='';k.hist.push({f:k.shown||[],n,who:who||'du'});
+ const k=G.kon,r=R(),gs=who?[n]:mineGroups();k.msg='';k.hist.push({f:k.shown||[],n,who:who||'du'});
  if(!who){if(k.phase=='echo')ev('Probelauf');else access('own')}
  const finish=()=>{k.mine=0;drawMine()};
  if(k.phase=='echo'){
@@ -360,7 +364,8 @@ async function evalKnock(n,who){
   mood('tilt');add(k,'Fio legt den Kopf schief. Es klopft noch einmal.');render();await wait(900);finish();await playPattern([ECHO()]);return afterTurn(who);
  }
  const lv=CFG.seq[r.lvl],target=lv[lv.length-1]+1;
- if(n==target&&!who){const h=hit();mood('happy');finish();
+ const lastG=gs[gs.length-1];if(!who&&gs.length>1&&lastG==target){k.fullPattern=(k.fullPattern||0)+1;ev('ganzes Muster mit Pausen geklopft: '+gs.join('-'))}
+ if((n==target||(gs.length>1&&lastG==target))&&!who){const h=hit();mood('happy');finish();
   if(h=='top'){k.phase='done';add(k,'Fio drückt beide Hände an die Scheibe. Seine Kiemen stellen sich auf wie Fächer.');G.busy=false;return render()}
   add(k,'Fio leuchtet. Dann klopft es wieder das längere Muster.');render();await wait(1800);await playPattern(CFG.seq[0]);return afterTurn(who)}
  let d='stay';if(!who)d=miss(null);mood('tilt');
@@ -390,17 +395,23 @@ document.addEventListener('pointerup',e=>{if(!DR)return;const d=DR;DR=null;
  if(d.moved){const p=svgPt(e);w[d.i]=inHatch(p)?1:0}else w[d.i]=w[d.i]?0:1;
  if(w[d.i]){sfx('clack');markDo()}G.last=Date.now();drawHand();render()});
 document.addEventListener('pointercancel',()=>{if(!DR)return;DR=null;const h=$('#hatchG');if(h)h.classList.remove('hot','near');if(G.view=='klappe')drawHand();if(G.view=='steine')drawSteine();if(G.ov=='kiste')drawKiste()});
+function skin(n){const f=fio();if(!f)return;f.querySelectorAll('.spot').forEach((e,i)=>e.classList.toggle('on',i<n))}
 async function closeHatch(who,n){
  const c=G.kl;n=n||c.where.filter(x=>x).length;if(!n||G.busy)return;if(!who)access('own');G.busy=true;c.msg='';
- c.where=[0,0,0];sfx('click');$('#lid')&&$('#lid').classList.add('shut');drawLedge(0);drawHand();render();
+ c.where=[0,0,0];skin(0);sfx('click');$('#lid')&&$('#lid').classList.add('shut');drawLedge(0);drawHand();render();
  await wait(1100);sfx('roll');$('#lid')&&$('#lid').classList.remove('shut');
- const o=CFG.rule(n);c.pairs.push({i:n,o,w:who||'du'});c.out=o;drawLedge(o);mood('happy');G.busy=false;
- add(c,(who?who+' legt '+(n==2?'zwei':'drei')+' Murmeln hinein. ':'')+'Die Klappe geht wieder auf. Heraus rollen leuchtende Steine.');
+ const o=CFG.rule(n),ask=c.phase=='ask';c.pairs.push({i:n,o,w:who||'du'});c.out=o;drawLedge(o);mood();skin(o);G.busy=false;
+ const NW=['','eine','zwei','drei','vier','fünf','sechs','sieben','acht'];
+ add(c,(who?who+' legt '+(NW[n]||n)+' Murmel'+(n>1?'n':'')+' hinein. ':'')+(ask?'Die Klappe gibt '+NW[o]+' Steine zurück, und auf Fios Haut leuchten '+NW[o]+' Punkte. Fio zeigt aber weiter auf sein Bild an der Scheibe.':'Die Klappe geht wieder auf. Heraus rollen '+NW[o]+' leuchtende Steine. Auf Fios Haut leuchten genauso viele Punkte auf.'));
  if(c.phase=='explore'&&c.pairs.length>=2){render();await wait(1800);startAsk()}else{render();afterTurn(who)}
 }
-function startAsk(){const c=G.kl;c.phase='ask';c.dots=[];add(c,'Fio haucht gegen die Scheibe, sie beschlägt. Mit dem Finger malt es etwas darauf und zeigt dann auf dich.');drawQ();sfx('wipe');render();afterTurn(null)}
+async function startAsk(){const c=G.kl;c.phase='ask';c.dots=[];skin(0);G.busy=true;add(c,'Fio haucht gegen die Scheibe, sie beschlägt. Mit dem Finger malt es etwas darauf.');sfx('wipe');render();clear('pat');clear('fog');
+ const fb=$('#fogbg');if(fb)fb.setAttribute('opacity',.38);const q=CFG.klappeQ[R().lvl];
+ for(let i=0;i<q;i++){await wait(380);if(G.view!='klappe')return;dot('pat',110+i*13,44,'#3d6fb0',5);sfx('tick')}
+ await wait(450);if(G.view!='klappe')return;drawQ();await wait(300);
+ add(c,'Fio zeigt auf die Murmeln, dann auf die leere Stelle hinter dem Pfeil, dann auf dich. Wie viele Steine würden zurückkommen? Mal sie auf die Scheibe.');G.busy=false;render();afterTurn(null)}
 function drawQ(){clear('pat');const fb=$('#fogbg');if(fb)fb.setAttribute('opacity',G.kl.phase=='ask'?.38:0);if(G.kl.phase!='ask'){clear('fog');return}const q=CFG.klappeQ[R().lvl];
- for(let i=0;i<q;i++)dot('pat',110+i*13,44,'#3d6fb0',5);$('#pat').insertAdjacentHTML('beforeend','<path d="M'+(116+q*13)+' 44h16l-5-5m5 5l-5 5" stroke="#7a5b2e" stroke-width="2" fill="none"/>');drawFog()}
+ for(let i=0;i<q;i++)dot('pat',110+i*13,44,'#3d6fb0',5);$('#pat').insertAdjacentHTML('beforeend','<path d="M'+(116+q*13)+' 44h16l-5-5m5 5l-5 5" stroke="#7a5b2e" stroke-width="2" fill="none"/><text x="'+(138+q*13)+'" y="50" font-size="17" font-weight="800" fill="#7a5b2e">?</text>');drawFog()}
 function drawFog(){const g=$('#fog');if(!g)return;g.innerHTML=G.kl.dots.map((d,i)=>`<g class="fdot" data-d="${i}"><path d="M${d[0]} ${d[1]-7}l7 7-7 7-7-7z" fill="${d[2]?'#e3906f':'#c98a2b'}" stroke="#7a4a12"/></g>`).join('')}
 function glassTap(e){
  if(G.view=='kontakt'){knock();return}
@@ -492,6 +503,7 @@ function steineSVG(){return `<svg viewBox="0 0 360 330" role="img" aria-label="F
 <g id="splates"></g><text class="lab" x="120" y="291">BAUSTEINE</text><g id="stray"></g>
 <g transform="translate(222 247) scale(.44)">${fioSVG()}</g></svg>`}
 function drawSteine(){const g=$('#splates');if(!g)return;const s=G.st,act=stOpen()?stGaps():[],cov=stCovered(),gapN=CFG.steineGaps.concat(CFG.steineBonus);let o='';
+ if(s.hl)for(let n=s.hl;n<=30;n+=s.hl){const P=stPos(n);o+=`<rect x="${P.x-18}" y="${P.b-62}" width="36" height="78" rx="7" fill="#ffe680" opacity=".55"/>`}
  if(s.help)[[3,6,'#d6eafb'],[5,10,'#e8ddf8'],[10,20,'#e8ddf8']].forEach(([a,b,c])=>[a,b].forEach(n=>{const P=stPos(n);o+=`<rect x="${P.x-17}" y="${P.b-50}" width="34" height="66" rx="6" fill="${c}"/>`}));
  if(s.mix<1){const pts=[];for(let n=1;n<=30;n++){const P=stPos(n);pts.push(P.x+','+(P.b+1))}o+=`<polyline points="${pts.join(' ')}" fill="none" stroke="#c9b28c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="${.6*(1-s.mix)}"/>`}
  for(let n=1;n<=30;n++){const P=stPos(n),gap=act.includes(n)&&!cov.includes(n),tw=gapN.includes(n)&&!s.ok[n]?s.tw[n]:FIO[n];
@@ -548,12 +560,12 @@ function setMode(m){const r=R();r.mode=m=='watch'?'watchwait':m;ev('Wie machen w
 
 /* ===== Kian: Fragen zur Aufgabe und zur Bedienung ===== */
 const QA={
- brief:[['Was sollen wir genau tun?','Fio macht etwas, das kein Zufall ist. Wir wollen rausfinden, was. Mehr weiß ich selbst nicht.'],
+ brief:[['Was sollen wir genau tun?','Wir glauben, Fio will mit uns Kontakt aufnehmen. Wie, haben wir noch nicht verstanden. Genau das wollen wir zusammen rausfinden.'],
   ['Was, wenn ich es falsch mache?','Dann probierst du es nochmal. Nichts geht kaputt, und es gibt keine Eile.'],
   ['Darf ich Hilfe holen?','Klar. Mira und Tarek sind da, und mich kannst du jederzeit fragen. Tipp einfach auf mich.']],
  kontakt:[['Was soll ich hier tun?','Fio klopft. Hör hin und antworte ihm mit Klopfen.'],
-  ['Wie klopfe ich?','Tipp auf die Scheibe oder auf „Klopfen“. Verklickt? Mit „Einen zurück“ nimmst du einen Klopfer weg. Wenn deine Antwort fertig ist, tippst du auf „Fertig“.'],
-  ['Was heißt „Kleiner, bitte“?','Dann klopft Fio ein kürzeres Stück. Danach geht es wieder größer weiter.']],
+  ['Wie klopfe ich?','Tipp auf die Scheibe oder auf „Klopfen“. Pausen darfst du machen, so wie Fio. Verklickt? Mit „Einen zurück“ nimmst du einen Klopfer weg. Wenn deine Antwort fertig ist, tippst du auf „Fertig“.'],
+  ['Was heißt „Kürzeres Muster, bitte“?','Dann klopft Fio ein kürzeres Stück. Danach geht es wieder größer weiter.']],
  klappe:[['Was soll ich hier tun?','Erst ausprobieren: Murmeln in die Klappe, schauen, was zurückkommt. Wenn Fio auf die Scheibe malt, malst du daneben, wie viele zurückkommen würden.'],
   ['Wie lege ich Murmeln hinein?','Zieh eine Murmel aus der Hand in die Klappe oder tipp sie an. Dann tippst du auf die Klappe, um sie zu schließen. Mit „Murmeln zurücknehmen“ holst du sie wieder raus.'],
   ['Wie male ich auf die Scheibe?','Tipp auf die beschlagene Scheibe, jeder Tipp ist ein Stein. Tippst du einen Stein an, ist er weg. Mit „Fio zeigen“ schickst du die Antwort.'],
@@ -581,9 +593,10 @@ function tafelHTML(){
 const TEAMQ={kontakt:'Mir fällt auf, dass Fio jedes Mal ein bisschen anders klopft. Hörst du das auch?',klappe:'Mir fällt auf, dass da was gleich bleibt. Siehst du das auch?',uebers:'Mir fällt auf, dass da was gleich bleibt. Siehst du das auch?'};
 function renderOv(){
  const o=G.ov,ov=$('#ov');if(!o){ov.hidden=true;return}ov.hidden=false;let h='';const back='<button class="pri big" data-a="closeOv">Zurück zur Scheibe</button>';
- if(o=='kian'){const L=QA[G.k];h='<p class="sub">Kian · Funker der ASTER</p>'+(G.qa?say('Kian','„'+G.qa+'“'):'')+'<div class="col">'+L.map((q,i)=>'<button data-a="ask" data-i="'+i+'">Kian fragen: '+q[0]+'</button>').join('')+'</div>'+back+'<button data-a="kGoAsk" style="width:100%;margin-top:8px">Kian wegschicken</button>'}
+ if(o=='kian'){const L=QA[G.view=='brief'?'brief':G.k];h='<p class="sub">Kian · Funker der ASTER</p>'+(G.qa?say('Kian','„'+G.qa+'“'):'')+'<div class="col">'+L.map((q,i)=>'<button data-a="ask" data-i="'+i+'">Kian fragen: '+q[0]+'</button>').join('')+'</div>'+back+'<button data-a="kGoAsk" style="width:100%;margin-top:8px">Kian wegschicken</button>'}
  if(o=='kianGo')h=say('Kian','„Klar, dann geh ich ans Funkpult. Bei Fragen kann ich euch dann aber nicht mehr helfen. Passt das?“')+'<div class="col"><button data-a="kGo">Ja, wir machen allein weiter</button><button data-a="kStay">Nein, bleib da</button></div>';
  if(o=='team')h='<p class="sub">Mira und Tarek</p><div class="col"><button data-a="pTry">Probiert ihr mal einer</button><button data-a="pStuck">Ich steck fest. Überlegen wir zusammen?</button></div>'+back;
+ if(o=='offer')h=say(G.k=='klappe'?'Tarek':'Mira','„Willst du weiter probieren, oder wollen wir zusammen überlegen?“')+'<div class="col"><button data-a="ofTry">Ich probier weiter</button><button class="pri" data-a="ofCo">Zusammen überlegen</button></div>';
  if(o=='stuck1')h=say('Mira','„Wollen wir uns die Beispiele nochmal zusammen anschauen?“')+'<div class="col"><button class="pri" data-a="co1">Ja, zusammen anschauen</button><button data-a="coAlone">Nein, ich probier’s allein</button></div>';
  if(o=='stuck2')h='<p class="sub">Tafel · eure Versuche</p>'+tafelHTML()+say('Mira','„'+TEAMQ[G.k]+'“')+say('Tarek','„Und wie zeigen wir das Fio?“')+'<div class="col"><button class="pri" data-a="coSelf">Ich glaub, ich hab’s. Ich probier’s</button>'+(canSmall()?'<button data-a="coSmall">Noch nicht. Fragen wir Fio nach etwas Kleinerem</button>':'')+'<button data-a="coBack">Erst mal zurück</button></div>';
  if(o=='handbuch')h='<p class="sub">Bordhandbuch · Erstkontakt</p><p>Fremde Wesen verständigen sich oft über Muster.</p><p>Fragt euch: Was bleibt gleich? Was ändert sich? Vergleicht, was ihr hineingebt, mit dem, was zurückkommt.</p>'+(G.k=='uebers'?'<p>Der Übersetzer zeigt Mengen in den Zeichen der Crew.</p>':'')+back;
@@ -602,7 +615,7 @@ addEventListener('pointerdown',e=>{if(!LIVE())return;TR.taps++;if(e.target.close
  for(const [dx,dy] of [[16,0],[-16,0],[0,16],[0,-16],[12,12],[-12,12],[12,-12],[-12,-12]]){const el=document.elementFromPoint(e.clientX+dx,e.clientY+dy);const hit=el&&el.closest(INTER);
   if(hit&&!hit.disabled){TR.near++;const l=hit.getAttribute('aria-label')||hit.textContent.trim().slice(0,24)||hit.dataset.o||'Ziel';TR.nearL.push(l);ev('knapp daneben getippt ('+l+')');return}}},{capture:true,passive:true});
 const markDo=()=>{TR.lastDo=Date.now()};
-const markUndo=l=>{if(Date.now()-TR.lastDo<1500){TR.quick++;ev('sofort zurückgenommen ('+l+')')}};
+const markUndo=l=>{if(PUZ.includes(G.view)&&R()){const r=R();r.chaos=(r.chaos||0)+1;if(r.chaos>=8&&!r.offered&&!done()){r.offered=true;r.offerNow=true}}if(Date.now()-TR.lastDo<1500){TR.quick++;ev('sofort zurückgenommen ('+l+')')}};
 
 /* ===== Stillstand und Abwesenheit ===== */
 const TOUCH=!matchMedia('(hover:hover)').matches;
@@ -610,6 +623,7 @@ const TOUCH=!matchMedia('(hover:hover)').matches;
 setInterval(()=>{if(!G||G.view=='log'||(G.view=='wake'&&G.wake==5)||document.hidden||!$('#away').hidden)return;
  if(Date.now()-(G.seen||G.last)>CFG.awayMs){ev('abwesend?');document.body.classList.add('away');$('#away').hidden=false;if(window.speechSynthesis)speechSynthesis.cancel()}},3000);
 setInterval(()=>{if(!G||!PUZ.includes(G.view)||G.ov||G.busy||document.hidden||!$('#away').hidden)return;const r=R();
+ if(r.offerNow&&r.mode&&!done()){r.offerNow=false;G.ov='offer';renderOv();return}
  if(!r.mode||r.stallAsked||done())return;if(!TOUCH&&Date.now()-(G.seen||0)>CFG.presentMs)return;
  if(Date.now()-G.last>CFG.stallMs){r.stallAsked=true;ev('Stillstand');G.ov='stall';$('#ov').hidden=false;
   $('#ovc').innerHTML=bub('<p class="say"><b>'+(G.k=='klappe'?'Tarek':'Mira')+':</b> „Brauchst du noch Zeit, oder steckst du fest?“</p><div class="row"><button data-a="stZeit">Noch Zeit</button><button data-a="stFest">Stecke fest</button></div><button data-a="stNix" style="width:100%;margin-top:4px" class="hint">Weiter (keine Antwort)</button>');speak($('#ovc'))}},4000);
@@ -617,6 +631,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G)G.seen=
 
 /* ===== Aktionen ===== */
 const act={
+ intro(){G.introSeen=1;render()},
  wJa(){G.start='ja';sfx('hiss');go('gang')},
  wMehr(){G.start='mehr';G.wake=1;render()},
  wMehrJa(){G.start='mehr→ja';sfx('hiss');go('gang')},
@@ -632,7 +647,7 @@ const act={
  hook(e){G.hook=e.dataset.h;ev('Was machen wir anders: '+G.hook);G.brief=2;render();setTimeout(()=>{mood();setTimeout(()=>mood('glow'),900)},700)},
  bLook(){G.brief=3;mood('glow');render()},
  rStep(){G.brief=1;const r=$('#rask');if(r)r.classList.add('away');render()},
- ask(e){const i=+e.dataset.i,b=G.view=='brief',list=QA[b?'brief':G.k];G.qn++;ev('Frage: '+list[i][0]);if(b){G.bq=i;G.qa=thanks()+list[i][1];render()}else{G.qa=thanks()+list[i][1];renderOv()}},
+ ask(e){const i=+e.dataset.i,b=G.view=='brief'&&!G.ov,list=QA[G.view=='brief'?'brief':G.k];G.qn++;ev('Frage: '+list[i][0]);if(b){G.bq=i;G.qa=thanks()+list[i][1];render()}else{G.qa=thanks()+list[i][1];renderOv()}},
  toScene1(){go('kontakt')},
  mode(e){setMode(e.dataset.m)},
  myturn(){R().mode='me';ev('Ich bin dran');G.pmsg='';render()},
@@ -666,6 +681,8 @@ const act={
  stZeit(){R().stall='noch Zeit';ev('noch Zeit');act.closeOv()},
  stFest(){R().stall='stecke fest';ev('stecke fest');access('team');G.ov='stuck1';renderOv()},
  stNix(){ev('keine Antwort');act.closeOv()},
+ ofTry(){const r=R();r.offerAns='weiter probiert';r.lvlMiss=0;ev('Angebot: lieber weiter probieren');act.closeOv()},
+ ofCo(){R().offerAns='zusammen überlegt';ev('Angebot: zusammen überlegen');access('team');act.co1()},
  co1(){R().team='Beispiele angeschaut';ev('zusammen Beispiele angeschaut');G.ov='stuck2';renderOv()},
  coAlone(){R().team='allein weiter';ev('lieber allein weiter');act.closeOv()},
  coSelf(){R().team='Beispiele angeschaut, dann selbst weiter';ev('danach selbst weiter');act.closeOv()},
@@ -694,15 +711,18 @@ const act={
  sAway(){const s=G.st;s.awayAt=(s.phase=='bonus'?'beim Zusatzrätsel':s.phase=='snake'?'vor dem Knobeln':'bei den drei Lücken')+' nach '+s.tries+' Versuch'+(s.tries==1?'':'en');ev('Fios Steine: aufgehoben');s.phase='away';s.msg='';mood('happy');add(s,'Fio packt die Steine in einen kleinen Beutel und drückt ihn dir in die Hand. Dann klatscht es in die Hände.');add(s,'<b>Mira:</b> „Das heben wir uns auf.“');render()},
  sBonus(){const s=G.st;s.phase='bonus';s.bonusSeen=true;s.sel=CFG.steineBonus;s.msg='';ev('Fios Steine: Zusatzrätsel angenommen');add(s,'Fio zieht das Tuch von der '+CFG.steineBonus+'. Darunter ist nichts. Fio schaut euch an.');render()},
  sSkipB(){const s=G.st;s.phase='skipB';s.msg='';ev('Fios Steine: Zusatzrätsel aufgehoben');mood('happy');add(s,'Fio nickt und lässt das Tuch auf der '+CFG.steineBonus+' liegen.');render()},
+ sHint(){const s=G.st;s.see=1;s.hl=5;ev('Fios Steine: zusammen überlegt');render()},
+ sH(e){const s=G.st,r=e.dataset.r;if(r=='h'){s.see=2;ev('Fios Steine: Hilfsfrage 1, „gleich hoch“');return render()}s.seeHow=r=='t'?'told':s.see==1?'nach 1 Hilfsfrage':'nach 2 Hilfsfragen';ev('Fios Steine: Spalten '+(r=='t'?'aufgelöst bekommen':'selbst gesehen'));s.see='expl';render()},
+ sSeeOk(){const s=G.st;if(!s.see)s.seeHow='allein weiter';s.see='done';s.hl=0;render()},
+ s31(e){const s=G.st,r=e.dataset.r;if(!s.h31){s.ans31=r;ev('Stein 31: '+r)}if(r=='t'){s.how31='told';s.h31=3}else if(r=='h2'){s.how31=s.how31||'mit Hilfsfragen';s.h31=3}else s.h31=(s.h31||0)+1;render()},
  sEnd(){go('end')},
- gImg(){GIMG=!GIMG;render()},
  again(){TR.path=[];TR.taps=TR.near=TR.quick=0;TR.nearL=[];newGame();scrollTo(0,0)}
 };
 function go(v){G.view=v;G.k=PUZ.includes(v)?v:G.k;G.pmsg='';G.last=Date.now();if(!G.t0)G.t0=Date.now();ev('Start '+(NAMES[v]||v));if(v=='klappe'||v=='uebers')sfx('door');render();scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){if(!b.disabled&&act[b.dataset.a])act[b.dataset.a](b);return}
  if(G.view=='steine')return stClick(e);
  if(G.view=='lichter')return liTap(e);
- const o=e.target.closest('[data-o]');if(!o)return;if(G.view=='gang')return gangObj(o.dataset.o);if(G.view=='brief')return;
+ const o=e.target.closest('[data-o]');if(!o)return;if(G.view=='gang')return gangObj(o.dataset.o);if(G.view=='brief'){if(o.dataset.o=='kian'&&!G.kianGone&&G.brief>=3){G.qa='';G.ov='kian';renderOv()}return}
  if(o.dataset.o=='glass'){if(!e.target.closest('.mb'))glassTap(e);return}open(o.dataset.o)});
 document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.dataset&&e.target.dataset.o){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 $('#ov').addEventListener('click',e=>{if(e.target.id=='ov'&&G.ov!='stall')act.closeOv()});
@@ -715,7 +735,7 @@ function bub(h){const one=(n,t)=>'<span class="say"><span class="av" style="back
 const say=(w,t,a)=>'<p class="say'+(a?' adult':'')+'"><b>'+w+':</b> '+t+'</p>';
 const things=()=>'<div class="things">'+[['handbuch','▥','Hand­buch'],['aufz','▶','Auf­zeich­nung'],['kiste','▦','Kiste'],['tafel','▤','Tafel'],['partner','☺','Mira & Tarek'],['kian','?','Kian']].filter(t=>!(G.kianGone&&t[0]=='kian')).map(t=>'<button data-a="th" data-o="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+'</button>').join('')+'</div>';
 act.th=b=>open(b.dataset.o);
-const modeCard=()=>'<div class="card">'+say('Tarek','„Wie machen wir’s?“')+'<div class="col"><button data-a="mode" data-m="me">Ich fang an</button><button data-a="mode" data-m="watch">Fangt ihr an, ich schau erst</button><button data-a="mode" data-m="alt">Wir wechseln uns ab</button></div></div>';
+const modeCard=()=>'<div class="card"><p class="say"><b>Tarek:</b> „Wie machen wir’s?“<span class="mbtn"><button data-a="mode" data-m="me">Ich fang an</button><button data-a="mode" data-m="watch">Fangt ihr an, ich schau erst</button><button data-a="mode" data-m="alt">Wir wechseln uns ab</button></span></p></div>';
 const watchBar=()=>R().mode=='altwait'?'<button class="pri big" data-a="pTry"'+(G.busy?' disabled':'')+'>Ja, ihr seid dran</button><div class="row"><button data-a="altMe"'+(G.busy?' disabled':'')+'>Ich mach noch weiter</button></div>':'<button class="pri big" data-a="myturn"'+(G.busy?' disabled':'')+'>Ich bin dran</button><div class="row"><button data-a="pTry"'+(G.busy?' disabled':'')+'>Noch einer von euch</button></div>';
 function header(){const v=G.view,i=SCENES.indexOf(v=='lichter'?'klappe':v=='jump'?'uebers':v=='brief'?'kontakt':v=='log'||v=='steine'?'end':v);
  $('#hd').innerHTML='<span>ASTER</span><span class="tg"><button data-a="snd" aria-pressed="'+SND+'">'+(SND?'Ton an':'Ton aus')+'</button>'+(window.speechSynthesis?'<button data-a="tts" aria-pressed="'+TTS+'">'+(TTS?'Vorlesen an':'Vorlesen')+'</button>':'')+'</span><span class="dots">'+SCENES.map((s,j)=>'<i class="'+(v=='log'||j<i?'d':j==i?'c':'')+'"></i>').join('')+'</span>'}
@@ -724,15 +744,16 @@ function setSv(key,html){const sv=$('#sv');if(key===null){sv.hidden=true;lastSv=
 function render(){
  header();const v=G.view,pn=$('#pn');let h='';
  if(v=='wake'){setSv(null);const W=G.wake,pod=(st,body,cls)=>'<div class="pod'+(cls?' '+cls:'')+'"><div class="scr"><div class="st"><i></i>'+st+'</div>'+body+'</div><div class="podlab">KRYOKAPSEL 3</div></div>';
-  if(W==0)h='<p class="sub">Demo für die Jury · Teil 1 · ca. 7 Minuten · mit Ton</p>'+pod('ANFRAGE AN DAS KONTAKT-TEAM','<p>Eine fremde Kapsel ist mit dem Raumschiff ASTER zusammengestoßen. Darin: ein Kind. Kein Menschenkind.</p><p>Die Crew kommt allein nicht weiter. Willst du aufwachen und mithelfen?</p><div class="col"><button class="pri" data-a="wJa">Ja, aufwachen</button><button data-a="wMehr">Erzähl mir erst mehr</button><button data-a="wNein">Lieber nicht</button></div>')+'<p class="hint">Stift und Papier dürfen mit.</p>';
+  if(W==0&&!G.introSeen)h='<p class="sub">Demo für die Jury · Teil 1 · ca. 10 Minuten · mit Ton</p><div class="card intro"><p>Die <b>ASTER</b> ist ein Kolonieschiff. Sie bringt Familien zu einer neuen Welt, weit weg von der Erde. Die Reise dauert viele Jahre.</p><p>Deshalb schlafen fast alle an Bord in Kryokapseln, auch die Kinder. Nur ein paar Erwachsene halten abwechselnd Wache.</p><p><b>Du bist eins dieser Kinder.</b> In den Kapseln neben dir schlafen Mira und Tarek. Ihr seid ungefähr gleich alt.</p><p>Gerade leuchtet an deiner Kapsel ein Licht auf. Eine Nachricht.</p></div><button class="pri big" data-a="intro">Nachricht lesen</button>';
+  else if(W==0)h='<p class="sub">Demo für die Jury · Teil 1 · ca. 10 Minuten · mit Ton</p>'+pod('ANFRAGE AN DAS KONTAKT-TEAM','<p>Eine fremde Kapsel ist mit dem Raumschiff ASTER zusammengestoßen. Darin: ein Kind. Kein Menschenkind.</p><p>Die Crew kommt allein nicht weiter. Willst du aufwachen und mithelfen?</p><div class="col"><button class="pri" data-a="wJa">Ja, aufwachen</button><button data-a="wMehr">Erzähl mir erst mehr</button><button data-a="wNein">Lieber nicht</button></div>')+'<p class="hint">Stift und Papier dürfen mit.</p>';
   if(W==1)h=pod('ANFRAGE · MEHR','<p>Das Kind ist in Quarantäne. Niemand weiß, ob es unsere Bakterien verträgt oder wir seine. Es braucht es wärmer als wir, und die Luft bei ihm drückt anders. Man sieht es nur durch eine Scheibe.</p><p>Die Crew hat es mit Lautsprechern versucht, mit Lampen, mit Bildern. Es versteckt sich. Deshalb weckt sie drei Kinder: dich, Mira und Tarek.</p><div class="col"><button class="pri" data-a="wMehrJa">Ja, aufwachen</button><button data-a="wNein">Lieber nicht</button></div>');
   if(W==2)h=pod('KRYOSCHLAF','<div class="glass">⏳</div><p style="text-align:center">Okay. Die Kapsel bleibt zu. Du schläfst weiter.</p><p class="hint" style="text-align:center">Zeit vergeht …</p><button data-a="wCryo" style="width:100%">Weiter</button>');
   if(W==3)h=pod('KRYOSCHLAF','<div class="glass">⏳</div>')+'<div class="card jury"><p class="sub">Hinweis für die Jury</p><p>Im fertigen Spiel kämen hier zwei weitere Einladungen mit ganz anderen Aufträgen: helfen (jemand ist allein), Neugier (ein Signal, das keiner versteht), gebraucht werden (die Erwachsenen kommen nicht weiter). Lehnt das Kind alle ab, kommt ein letzter, stärkerer Anstoß. Den sehen Sie jetzt.</p></div><button class="pri big" data-a="wJury">Weiter</button>';
   if(W==4)h=pod('STÖRUNG','<p><b>Ein Ruck. Rotes Licht.</b></p><p>Die Kapsel springt auf, ohne dass jemand sie geöffnet hat. Ein Alarm, dann Stille.</p><p>Niemand ist da. Durch die offene Tür hört man von weit weg ein leises Klopfen.</p><div class="col"><button class="pri" data-a="wRaus">Rausklettern und umsehen</button><button data-a="wZu">Kapsel wieder schließen</button></div>','alarm2');
   if(W==5)h=pod('KRYOSCHLAF','<p>Die Kapsel schließt sich. Du schläfst weiter. Das ist in Ordnung.</p>')+'<div class="card"><p class="sub">Für Eltern</p><p>Dieses Spiel war heute nicht das Richtige. Das ist eine Auskunft, kein Urteil über Ihr Kind. Vielleicht passt ein anderer Tag oder ein anderer Zugang.</p></div><div class="card jury"><p class="sub">Hinweis für die Jury</p><p>Im fertigen Produkt bekämen die Eltern hier ihr Geld zurück.</p></div><button class="big" data-a="again">Noch einmal spielen</button>';
  }
- else if(v=='gang'){setSv('gang'+GIMG,GIMG?gangImgSVG():gangSVG());const gm={bullauge:'Draußen treibt die fremde Kapsel, mit einem Riss in der Seite. Klein. Kleiner als ein Auto.',aushang:'<b>QUARANTÄNE.</b> Unbekannte Bakterien möglich. Das Kind braucht mehr Wärme und einen anderen Luftdruck. Kein Zutritt, bis die Werte stimmen. Kontakt nur durch die Scheibe.'};
-  h=(G.self?'<div class="card"><p>Der Gang ist schmal. Mira und Tarek sind schon da. Kommandantin Rask muss sich unter den Rohren ducken. Sie bleibt stehen.</p>'+say('Rask','„Gut, dass du da bist.“',1)+'<p>Mehr sagt sie nicht. Hinter ihr winkt ein Junge mit Kopfhörern.</p>'+say('Kian','„Ich bin Kian, ich mach hier den Funk. Ich hab Fios Klopfen als Erster gehört.“')+'<p>Am Ende des Gangs klopft es.</p></div>':'<div class="card"><p>Der Gang ist schmal. Mira und Tarek gähnen noch. Kommandantin Rask kommt euch entgegen und muss sich unter den Rohren ducken.</p>'+say('Rask','„Gut, dass ihr da seid. Wir kommen allein nicht weiter. Schaut ihr mit uns?“',1)+'<p>Hinter ihr winkt ein Junge mit Kopfhörern.</p>'+say('Kian','„Ich bin Kian, ich mach hier den Funk. Ich hab Fios Klopfen als Erster gehört.“')+'</div>')+(G.gmsg?'<div class="card">'+gm[G.gmsg]+'</div>':'<p class="hint">Tippe auf Dinge im Gang. Die Tür führt zur Scheibe.</p>')+'<button class="pri big" data-a="toBrief">Zur Scheibe</button><p class="hint" style="text-align:center"><button data-a="gImg">Test: '+(GIMG?'alten Gang zeigen':'neues Bild zeigen')+'</button></p>'}
+ else if(v=='gang'){setSv('gang',gangImgSVG());const gm={bullauge:'Draußen treibt die fremde Kapsel, mit einem Riss in der Seite. Klein. Kleiner als ein Auto.',aushang:'<b>QUARANTÄNE.</b> Unbekannte Bakterien möglich. Das Kind braucht mehr Wärme und einen anderen Luftdruck. Kein Zutritt, bis die Werte stimmen. Kontakt nur durch die Scheibe.'};
+  h=(G.self?'<div class="card"><p>Der Gang ist schmal. Mira und Tarek sind schon da. Kommandantin Rask muss sich unter den Rohren ducken. Sie bleibt stehen.</p>'+say('Rask','„Gut, dass du da bist.“',1)+'<p>Mehr sagt sie nicht. Hinter ihr winkt Kian, ein Junge mit Kopfhörern und Antenne, etwas älter als ihr.</p>'+say('Kian','„Ich bin Kian, ich mach hier den Funk. Ich hab das Klopfen als Erster gehört. Wir nennen das Kind Fio, weil es manchmal so pfeift: Fi-o.“')+'<p>Am Ende des Gangs klopft es.</p></div>':'<div class="card"><p>Der Gang ist schmal. Mira und Tarek sind mit dir aufgewacht und gähnen noch. Kommandantin Rask kommt euch entgegen und muss sich unter den Rohren ducken.</p>'+say('Rask','„Gut, dass ihr da seid. Wir kommen allein nicht weiter. Schaut ihr mit uns?“',1)+'<p>Hinter ihr winkt Kian, ein Junge mit Kopfhörern und Antenne, etwas älter als ihr.</p>'+say('Kian','„Ich bin Kian, ich mach hier den Funk. Ich hab das Klopfen als Erster gehört. Wir nennen das Kind Fio, weil es manchmal so pfeift: Fi-o.“')+'</div>')+(G.gmsg?'<div class="card">'+gm[G.gmsg]+'</div>':'<p class="hint">Tippe auf Dinge im Gang. Die Tür führt zur Scheibe.</p>')+'<button class="pri big" data-a="toBrief">Zur Scheibe</button>'}
  else if(v=='brief'){const fresh=setSv('brief',roomSVG('brief'));if(fresh){if(G.brief==1)mood('hide');if(G.brief>=1)$('#rask').classList.add('away');if(G.brief==0)setTimeout(()=>{[0,330,660,1250,1580].forEach(t=>setTimeout(()=>sfx('rask'),t));setTimeout(()=>{if(G.view=='brief'&&G.brief<2)mood('hide')},1700)},900)}
   if(G.brief==0)h='<p class="sub">An der Scheibe</p><div class="card"><p>Rask steht an der Scheibe und klopft. Laut. Hinter dem Glas kauert etwas, ganz hinten in der Ecke.</p>'+say('Rask','„Seit drei Tagen geht das so. Bei uns kommt es nicht raus. Versucht ihr’s? Wir halten uns zurück.“',1)+'</div><button class="pri big" data-a="rStep">Weiter</button>';
   else if(G.brief==1)h='<p class="sub">An der Scheibe</p><div class="card"><p>Rask tritt zurück. Es ist still.</p>'+say('Mira','„Was machen wir anders als die Großen?“')+'</div><div class="col"><button data-a="hook" data-h="hinsetzen">Wir setzen uns hin, dann sind wir nicht so groß</button><button data-a="hook" data-h="Hand an die Scheibe">Hand an die Scheibe legen und warten</button><button data-a="hook" data-h="leise">Ganz leise sein</button></div>';
@@ -741,10 +762,10 @@ function render(){
  else if(v=='kontakt'){setSv('kontakt',roomSVG('kontakt'));const k=G.kon,r=R();
   h='<p class="sub">Szene 1 · Die Scheibe</p>';
   if(!r.mode)h+='<div class="card"><p>Fio sitzt jetzt ganz vorn an der Scheibe und hebt die Hand.</p></div>'+modeCard();
-  else{h+=(G.pmsg?'<div class="card">'+G.pmsg+'</div>':'')+'<div class="card">'+msgs(k.msg,'Fio hebt die Hand und klopft.')+(G.busy?'<p class="hint">…</p>':k.phase!='done'&&myTurn()?'<p class="hint">Tipp auf die Scheibe, um zu klopfen. Mit „Fertig“ geht deine Antwort an Fio.</p>':'')+'</div>';
+  else{h+=(G.pmsg?'<div class="card">'+G.pmsg+'</div>':'')+'<div class="card">'+msgs(k.msg,'Fio hebt die Hand und klopft.')+(G.busy?'<p class="hint">…</p>':k.phase!='done'&&myTurn()?'<p class="hint">Tipp auf die Scheibe, um zu klopfen. Kleine Pausen darfst du machen, so wie Fio. Mit „Fertig“ geht deine Antwort an Fio.</p>':'')+'</div>';
    if(k.phase!='done'){if(!myTurn())h+=watchBar();
-    else h+='<div class="row"><button class="big" data-a="knock"'+(G.busy?' disabled':'')+' style="flex:2">Klopfen</button><button class="pri big" data-a="kDone"'+(k.mine&&!G.busy?'':' disabled')+' style="flex:2">Fertig</button></div><div class="row"><button data-a="kUndo"'+(k.mine&&!G.busy?'':' disabled')+'>Einen zurück</button><button data-a="kWipe"'+(k.mine&&!G.busy?'':' disabled')+'>Alles wegwischen</button><button data-a="replay"'+(G.busy?' disabled':'')+'>Nochmal zeigen</button>'+(k.phase=='seq'&&r.lvl==0?'<button data-a="kSmall"'+(G.busy?' disabled':'')+'>Kleiner, bitte</button>':'')+'</div><div class="row"><button data-a="th" data-o="partner">Mira &amp; Tarek</button>'+(G.kianGone?'':'<button data-a="th" data-o="kian">Kian fragen</button>')+'</div>'+(canSkip()?'<button data-a="skip" style="width:100%">Erst mal weiter in der Geschichte</button>':'')}
-   else h+='<div class="card">'+say('Mira','„Hat es uns gerade geantwortet?“')+say('Rask','„Wir haben geklopft. Zugehört haben wir nicht. Gut, dass wir euch haben.“',1)+'<p>Tarek nennt das Kind Fio, wegen des Geräuschs, das es macht.</p>'+say('Kian','„Du hast das Muster gehört, das uns entgangen ist. Unter der Scheibe ist eine Klappe für Proben. Was machen wir damit?“')+'</div><button class="pri big" data-a="toKlappe">Weiter</button>'}}
+    else h+='<div class="row"><button class="big" data-a="knock"'+(G.busy?' disabled':'')+' style="flex:2">Klopfen</button><button class="pri big" data-a="kDone"'+(k.mine&&!G.busy?'':' disabled')+' style="flex:2">Fertig</button></div><div class="row"><button data-a="kUndo"'+(k.mine&&!G.busy?'':' disabled')+'>Einen zurück</button><button data-a="kWipe"'+(k.mine&&!G.busy?'':' disabled')+'>Alles wegwischen</button><button data-a="replay"'+(G.busy?' disabled':'')+'>Nochmal zeigen</button>'+(k.phase=='seq'&&r.lvl==0?'<button data-a="kSmall"'+(G.busy?' disabled':'')+'>Kürzeres Muster, bitte</button>':'')+'</div><div class="row"><button data-a="th" data-o="partner">Mira &amp; Tarek</button>'+(G.kianGone?'':'<button data-a="th" data-o="kian">Kian fragen</button>')+'</div>'+(canSkip()?'<button data-a="skip" style="width:100%">Erst mal weiter in der Geschichte</button>':'')}
+   else h+='<div class="card">'+say('Mira','„Hat es uns gerade geantwortet?“')+say('Rask','„Wir haben geklopft. Zugehört haben wir nicht. Gut, dass wir euch haben.“',1)+''+say('Kian','„Du hast das Muster gehört, das uns entgangen ist. Unter der Scheibe ist eine Klappe für Proben. Was machen wir damit?“')+'</div><button class="pri big" data-a="toKlappe">Weiter</button>'}}
  else if(v=='klappe'){const fresh=setSv('klappe',roomSVG('klappe'));const c=G.kl,r=R();if(fresh){drawHand();drawLedge(c.out);drawQ()}
   {const tl=$('#tafl');if(tl)tl.style.opacity=c.pairs.length?.7:0}
   h='<p class="sub">Szene 2 · Die Klappe</p>'+things();
@@ -752,7 +773,7 @@ function render(){
   else if(c.phase=='done')h+='<div class="card">'+msgs(c.msg)+say('Mira','„Kann es sein, dass es versucht, mit uns zu reden?“')+'</div><button class="pri big" data-a="toLi">Weiter</button>';
   else{h+=(G.pmsg?'<div class="card">'+G.pmsg+'</div>':'')+'<div class="card">'+msgs(c.msg,'Was passiert, wenn ihr etwas in die Klappe legt?')+(myTurn()?'<p class="hint">'+(c.phase=='ask'?'Tipp auf die Scheibe, um Steine dazuzumalen. Antippen eines Steins wischt ihn weg.':'Zieh Murmeln aus deiner Hand in die Klappe oder tipp sie an. Tipp dann auf die Klappe.')+'</p>':'')+'</div>';
    if(!myTurn())h+=watchBar();
-   else{if(c.phase=='ask')h+='<div class="card"><p class="hint" style="margin:0 0 4px">Deine Antwort auf der Scheibe:</p><div>'+(c.dots.length?K(c.dots.length):'<span class="hint">noch nichts gemalt</span>')+'</div><button class="pri big" data-a="dSend"'+(c.dots.length&&!G.busy?'':' disabled')+' style="margin-top:8px">Fio zeigen</button><div class="row"><button data-a="dWipe"'+(c.dots.length?'':' disabled')+'>Alles wegwischen</button>'+(r.lvl<CFG.klappeQ.length-1?'<button data-a="klSmall">Kleiner, bitte</button>':'')+'</div></div>';
+   else{if(c.phase=='ask')h+='<div class="card"><p class="hint" style="margin:0 0 4px">Deine Antwort auf der Scheibe:</p><div>'+(c.dots.length?K(c.dots.length):'<span class="hint">noch nichts gemalt</span>')+'</div><button class="pri big" data-a="dSend"'+(c.dots.length&&!G.busy?'':' disabled')+' style="margin-top:8px">Fio zeigen</button><div class="row"><button data-a="dWipe"'+(c.dots.length?'':' disabled')+'>Alles wegwischen</button>'+(r.lvl<CFG.klappeQ.length-1?'<button data-a="klSmall">Weniger Murmeln, bitte</button>':'')+'</div></div>';
     h+='<div class="row"><button data-a="hatch"'+(c.where.some(x=>x)&&!G.busy?'':' disabled')+'>Klappe zu</button><button data-a="mBack"'+(c.where.some(x=>x)&&!G.busy?'':' disabled')+'>Murmeln zurücknehmen</button>'+(canSkip()?'<button data-a="skip">Erst mal weiter</button>':'')+'</div>'}}}
  else if(v=='lichter'){setSv('lichter',lichterSVG());drawLichter();const L=G.li;
   h='<p class="sub">Zwischenspiel · Fios Lichter</p><div class="card">'+(L.round==0&&L.phase=='look'&&!L.msg?'<p>Am Abend sitzt Fio vorn an der Scheibe. Auf dem beschlagenen Glas lässt es zwei Bilder aus Lichtpunkten aufleuchten. Es zeigt auf das linke, dann auf das rechte.</p>'+say('Tarek','„Ich glaub, Fio fragt: Sind das gleich viele?“'):msgs(L.msg));
@@ -767,7 +788,7 @@ function render(){
   else if(u.phase=='path')h+='<div class="card">'+msgs(r.skipped?'Fio winkt und tippt etwas Neues.':u.msg)+'<p>Auf dem Übersetzer erscheint: <b>„Wie gewusst?“</b></p><div class="col">'+[['doppelt','Es ist immer doppelt so viel'],['nochmal','Die Zahl noch einmal dazu'],['probiert','Ausprobiert und gezählt'],['kiste','Mit der Kiste gelegt'],['weissnicht','Weiß ich nicht genau']].map(p=>'<button data-a="path" data-p="'+p[0]+'">'+p[1]+'</button>').join('')+'</div></div>';
   else{h+=(G.pmsg?'<div class="card">'+G.pmsg+'</div>':'')+'<div class="card">'+msgs(u.msg,'Der Übersetzer zeigt, was an der Klappe passiert ist. Dann tippt Fio eine Frage.')+'<div class="disp">'+CFG.uebersPairs.map(p=>'<div><span>'+p[0]+'</span><span>→</span><span>'+p[1]+'</span></div>').join('')+'<div class="q"><span>'+q+'</span><span>→</span><span>'+(u.entry||'?')+'</span></div></div>';
    if(!myTurn())h+='</div>'+watchBar();
-   else h+='<div class="pad">'+[1,2,3,4,5,6,7,8,9,0].map(d=>'<button data-a="key" data-d="'+d+'">'+d+'</button>').join('')+'</div><div class="row"><button data-a="del">Löschen</button><button class="pri" data-a="uSend"'+(u.entry?'':' disabled')+'>Senden</button></div><div class="row">'+(r.lvl<CFG.uebersQ.length-1?'<button data-a="uSmall">Kleiner, bitte</button>':'')+(canSkip()?'<button data-a="skip">Erst mal weiter</button>':'')+'</div></div>'}}
+   else h+='<div class="pad">'+[1,2,3,4,5,6,7,8,9,0].map(d=>'<button data-a="key" data-d="'+d+'">'+d+'</button>').join('')+'</div><div class="row"><button data-a="del">Löschen</button><button class="pri" data-a="uSend"'+(u.entry?'':' disabled')+'>Senden</button></div><div class="row">'+(r.lvl<CFG.uebersQ.length-1?'<button data-a="uSmall">Kleinere Zahl, bitte</button>':'')+(canSkip()?'<button data-a="skip">Erst mal weiter</button>':'')+'</div></div>'}}
  else if(v=='end'){setSv(null);
   h='<div class="card"><p class="sub">Ende von Teil 1</p><p>Die Ärztin kommt mit ihren Messwerten. Fio verträgt unsere Luft, wenn es warm genug ist. Die Quarantäne ist aufgehoben.</p><p>Die Scheibe gleitet zur Seite. Fio kommt heraus, nimmt deine Hand und zieht dich zum Bullauge. Dort klopft es sein Muster an das Glas, immer wieder, hinaus ins Dunkle.</p><p>Weit draußen blinkt ein kleines Licht.</p><p>Der Übersetzer piept: <b>„Geschwister. Weiter weg.“</b></p><p>Rask stellt sich neben euch. Zum ersten Mal ist sie ganz leise.</p></div>';
   const ch=G.st.choice;if(ch=='steine')h='<div class="card"><p>Fio schläft über seinen Steinen ein, den Beutel im Arm.</p></div>';
@@ -776,10 +797,19 @@ function render(){
  else if(v=='steine'){setSv('steine',steineSVG());drawSteine();const s=G.st,open=stOpen();
   h='<p class="sub">Fios Steine · freiwillig</p><div class="card">'+(s.phase=='snake'?'<p>Fio hat Tareks Dose auf dem Boden ausgekippt und baut Türme, einen nach dem anderen, wie eine lange Schlange. Der Übersetzer schreibt unsere Zahlen darunter.</p>'+say('Tarek','„Die Schlange ist so lang. Schieben wir sie in Reihen? Immer zehn nebeneinander, wie bei den Fingern.“'):s.phase=='main'&&!s.msg?'<p>Jetzt liegen die Türme in Zehnerreihen.</p><p>An drei Stellen hört Fio auf und schaut euch an.</p>':msgs(s.msg));
   if(s.phase=='snake')h+='</div><div class="col"><button data-a="sRows" data-w="ich">Ich schieb sie</button><button data-a="sRows" data-w="fio">Fio soll schieben</button></div><div class="row"><button data-a="sAway">Das heben wir uns auf</button></div>';
-  else if(open)h+='<p class="hint">Tipp eine freie Stelle an, dann unten einen Stein. Oder zieh einen Stein dorthin. Mit „Einen Stein zurück“ nimmst du den obersten wieder weg.</p></div><button class="pri big" data-a="sCheck"'+(stGaps().some(n=>s.tw[n].length&&!stCovered().includes(n))?'':' disabled')+'>Fio zeigen</button><div class="row">'+(s.phase=='main'&&!s.lvl&&!s.help&&!s.ok[CFG.steineSmall[0]]?'<button data-a="sSmall">Kleiner, bitte</button>':'')+(s.sel&&s.tw[s.sel]&&s.tw[s.sel].length?'<button data-a="sBack">Einen Stein zurück</button>':'')+(s.phase=='main'?'<button data-a="sTeam">Mira &amp; Tarek</button>':'')+'<button data-a="sAway">Das heben wir uns auf</button></div>';
+  else if(open)h+='<p class="hint">Tipp eine freie Stelle an, dann unten einen Stein. Oder zieh einen Stein dorthin. Mit „Einen Stein zurück“ nimmst du den obersten wieder weg.</p></div><button class="pri big" data-a="sCheck"'+(stGaps().some(n=>s.tw[n].length&&!stCovered().includes(n))?'':' disabled')+'>Fio zeigen</button><div class="row">'+(s.phase=='main'&&!s.lvl&&!s.help&&!s.ok[CFG.steineSmall[0]]?'<button data-a="sSmall">Erst mal nur eine Lücke</button>':'')+(s.sel&&s.tw[s.sel]&&s.tw[s.sel].length?'<button data-a="sBack">Einen Stein zurück</button>':'')+(s.phase=='main'?'<button data-a="sTeam">Mira &amp; Tarek</button>':'')+'<button data-a="sAway">Das heben wir uns auf</button></div>';
   else if(s.phase=='solved'&&!s.saw)h+=say('Tarek','„Fällt dir was auf?“')+'</div><div class="col">'+['Manche Farben stehen genau untereinander','Die blauen Steine werden immer mehr','Nicht wirklich'].map(t=>'<button data-a="sSee" data-t="'+t+'">'+t+'</button>').join('')+'</div>';
-  else if(s.phase=='solved')h+=say('Mira','„Danke fürs Hinschauen.“')+say('Tarek','„Unter dem Tuch bei der '+CFG.steineBonus+' ist noch was. Knobeln wir weiter?“')+'</div><div class="col"><button data-a="sBonus">Ja, weiterknobeln</button><button data-a="sSkipB">Das heben wir uns auf</button></div>';
-  else h+=(s.phase=='away'?'':'<p>Zum Schluss legt Fio unter die Reihen noch einen einzelnen Stein, den keiner von euch kennt. Der Übersetzer schreibt darunter: 31.</p>'+say('Tarek','„Woher hat es den Stein?“')+say('Kian','„Vielleicht von zu Hause. Von seinen Geschwistern.“'))+'</div><button class="pri big" data-a="sEnd">Weiter</button>'}
+  else if(s.phase=='solved'&&!s.see){const nw=s.saw=='Nicht wirklich';h+=say('Mira',nw?'„Geht mir auch so. Willst du selbst noch schauen, oder wollen wir zusammen überlegen?“':'„Seh ich auch. Wollen wir zusammen rausfinden, warum?“')+'</div><div class="col"><button data-a="sHint">Zusammen überlegen</button><button data-a="sSeeOk">'+(nw?'Ich schau selbst noch, dann weiter':'Nein, passt so')+'</button></div>'}
+  else if(s.phase=='solved'&&(s.see==1||s.see==2))h+=(s.see==1?say('Mira','„Ich hab die Türme bei 5, 10, 15, 20 und 30 gelb markiert. Was haben die alle gemeinsam?“'):say('Tarek','„Hm, die 30 ist viel höher als die 5. Schau mal nur auf die Farben. Welche Farbe ist in allen gelben Türmen?“'))+'</div><div class="col">'+(s.see==1?'<button data-a="sH" data-r="v">In allen ist ein violetter Stein</button><button data-a="sH" data-r="h">Sie sind gleich hoch</button>':'<button data-a="sH" data-r="v">Violett</button>')+'<button data-a="sH" data-r="t">Sag’s mir</button></div>';
+  else if(s.phase=='solved'&&s.see=='expl')h+=(s.seeHow=='told'?'':say('Tarek','„Genau.“'))+'<p>Der violette Stein ist die 5. In jeder Fünferzahl steckt ein Fünfer, deshalb steht Violett in den Spalten bei 5 und 10 immer untereinander. Genauso der blaue Stein, die 2: Er steckt in jeder geraden Zahl.</p>'+say('Mira','„Danke fürs Hinschauen.“')+'</div><button class="pri big" data-a="sSeeOk">Weiter</button>';
+  else if(s.phase=='solved')h+=say('Tarek','„Unter dem Tuch bei der '+CFG.steineBonus+' ist noch was. Knobeln wir weiter?“')+'</div><div class="col"><button data-a="sBonus">Ja, weiterknobeln</button><button data-a="sSkipB">Das heben wir uns auf</button></div>';
+  else{const t=s.h31||0;if(s.phase=='away')h+='</div>';
+   else{h+='<p>Zum Schluss legt Fio unter die Reihen noch einen einzelnen Stein, den keiner von euch kennt. Der Übersetzer schreibt darunter: 31.</p>';
+    if(t==0)h+=say('Mira','„Hätten wir die 31 auch aus unseren Steinen bauen können?“')+'</div><div class="col"><button data-a="s31" data-r="ja">Ja, bestimmt</button><button data-a="s31" data-r="nein">Nein, glaub nicht</button><button data-a="s31" data-r="zus">Weiß nicht. Überlegen wir zusammen?</button></div>';
+    else if(t==1)h+=say('Mira','„Schauen wir mal. Der blaue Stein, die 2, steckt nur in geraden Zahlen. Ist 31 gerade?“')+'</div><div class="col"><button data-a="s31" data-r="h1">Nein, 31 ist ungerade</button><button data-a="s31" data-r="t">Sag’s mir</button></div>';
+    else if(t==2)h+=say('Tarek','„Und der Dreier? Der steckt in 27 und 30. Der nächste mit Dreier wäre 33. Und Fünfer gibt’s nur bei 5 und 0 am Ende. Passt irgendein Stein in die 31?“')+'</div><div class="col"><button data-a="s31" data-r="h2">Keiner passt</button><button data-a="s31" data-r="t">Sag’s mir</button></div>';
+    else h+=(s.how31=='told'?'':say('Mira','„Stimmt.“'))+'<p>Die 31 kann man aus keinem unserer Steine bauen. Darum braucht sie einen eigenen Stein, so wie die 7 oder die 29.</p>'+say('Tarek','„Und woher hat Fio den Stein?“')+say('Kian','„Vielleicht von zu Hause. Von seinen Geschwistern.“')+'</div>'}
+   h+='<button class="pri big" data-a="sEnd"'+(s.phase!='away'&&t<3?' style="margin-top:8px"':'')+'>'+(s.phase!='away'&&t<3?'Das heben wir uns auf, weiter':'Weiter')+'</button>'}}
  else if(v=='log'){setSv(null);h=logbuch()}
  h=takeBubbles(h);pn.innerHTML=bub(h);placeBubbles();{const d=document.createElement('div');d.innerHTML=$('#bubs').innerHTML+pn.innerHTML;speak(d)}
 }
@@ -787,7 +817,7 @@ function render(){
 /* ===== Comic-Sprechblasen: Gesprochenes steht im Bild bei der Figur ===== */
 const BUBV=['gang','brief','kontakt','klappe','uebers'];let BUBS=[];
 function anchors(){const v=G.view,room={Mira:[44,236],Tarek:[316,236],Kian:G.kianGone?[361,110]:[322,104],Rask:v=='brief'&&G.brief==0?[112,92]:[-1,120]};
- if(v=='gang')return GIMG?{Rask:[256,78],Kian:[128,92],Mira:[46,142],Tarek:[316,142]}:{Rask:[204,88],Kian:[258,96],Mira:[44,196],Tarek:[316,196]};
+ if(v=='gang')return{Rask:[256,78],Kian:[120,80],Mira:[46,142],Tarek:[316,142]};
  if(v=='lichter')return{Mira:[-1,180],Tarek:[361,180],Kian:[361,40],Rask:[-1,100]};
  if(v=='steine')return{Mira:[-1,240],Tarek:[361,240],Kian:[361,60],Rask:[-1,120]};return room}
 function takeBubbles(h){BUBS=[];if(!BUBV.includes(G.view)||!$('#sv svg'))return h;
@@ -798,13 +828,15 @@ function takeBubbles(h){BUBS=[];if(!BUBV.includes(G.view)||!$('#sv svg'))return 
 function placeBubbles(){const L=$('#bubs'),sv=$('#sv svg'),W0=$('#svw');L.innerHTML='';W0.style.paddingBottom='';if(!BUBS.length||!sv||$('#sv').hidden)return;
  const r=sv.getBoundingClientRect(),wr=W0.getBoundingClientRect(),vb=sv.viewBox.baseVal,W=r.width,H=r.height,ox=r.left-wr.left,oy=r.top-wr.top,A=anchors(),done=[];let maxB=H;
  const hit=(a)=>done.some(b=>a.l<b.l+b.w+4&&b.l<a.l+a.w+4&&a.t<b.t+b.h+4&&b.t<a.t+a.h+4);
+ /* Blasen sollen keine Gesichter verdecken: Köpfe der Figuren im Bild sind Hindernisse */
+ {const M=sv.getScreenCTM();Object.values(A).forEach(a=>{if(a[0]<0||a[0]>vb.width)return;const x=(a[0]*M.a+M.e)-r.left,y=(a[1]*M.d+M.f)-r.top;done.push({l:x-20,t:y-2,w:40,h:46*M.d/1.4+10,fig:1})});const f=$('#fio');if(f&&!f.classList.contains('hide')){const fb=f.getBoundingClientRect();if(fb.width)done.push({l:fb.left-r.left,t:fb.top-r.top,w:fb.width,h:fb.height*.75,fig:1})}}
  BUBS.forEach(([n,t])=>{const el=document.createElement('div');el.className='cb';el.innerHTML='<span class="nm" style="color:'+AVC[n]+'">'+n+'</span>'+t;el.style.maxWidth=Math.round(W*.62)+'px';L.appendChild(el);
   const w=el.offsetWidth,h=el.offsetHeight,a=A[n]||[-1,100],M=sv.getScreenCTM(),ax=(Math.max(0,Math.min(vb.width,a[0]))*M.a+M.e)-r.left,ay=(a[1]*M.d+M.f)-r.top,off=a[0]<0||a[0]>vb.width;
   const l=Math.max(4,Math.min(W-w-4,ax<W/2?ax-26:ax-w+26));const cands=[];
   if(off){const t0=Math.max(4,ay-h/2);cands.push({t:t0,m:'off'});for(let k=1;k<6;k++)cands.push({t:t0+k*(h+6),m:'off'},{t:t0-k*(h+6),m:'off'})}
   else{const up=ay-h-14,dn=ay+14;cands.push({t:up,m:'dn'},{t:dn,m:'up'});for(let k=1;k<6;k++)cands.push({t:up-k*(h+6),m:'dn'},{t:dn+k*(h+6),m:'up'})}
-  let pick=null;for(const c of cands){if(c.t<4)continue;const box={l,t:c.t,w,h};if(!hit(box)){pick=c;break}}
-  if(!pick){pick={t:done.length?Math.max(...done.map(b=>b.t+b.h))+6:4,m:off?'off':'up'}}
+  let pick=null;for(const c of cands){if(c.t<4||c.t+h>H-2)continue;const box={l,t:c.t,w,h};if(!hit(box)){pick=c;break}}
+  if(!pick){const bb=done.filter(b=>!b.fig);pick={t:bb.length?Math.max(H+6,...bb.map(b=>b.t+b.h))+6:H+6,m:off?'off':'up'}}
   el.style.left=(ox+l)+'px';el.style.top=(oy+pick.t)+'px';el.classList.add(off?'off':pick.m);el.style.setProperty('--tx',Math.max(14,Math.min(w-14,ax-l))+'px');
   done.push({l,t:pick.t,w,h});maxB=Math.max(maxB,pick.t+h+6)});
  if(maxB>H+2)W0.style.paddingBottom=(maxB-H)+'px'}
@@ -818,12 +850,12 @@ function logbuch(){
  const anySolved=A.some(r=>r.solvedTop);
  const kidLine=anySolved?'Das hast du selbst herausgefunden. Niemand hat es dir gezeigt.':'Du bist drangeblieben, bis die Scheibe aufging. Fio hat dir zugehört.';
  const fmt=l=>'<ul>'+l.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
- const cnt=(c,t)=>c>=2?t:'<span class="once">'+t+' (einmal gesehen, zu wenig für eine Aussage)</span>';
+ const cnt=(c,t)=>c>=2?t:'<span class="once">'+t+' (nur einmal gesehen, darum noch keine Aussage)</span>';
  const sv=[];const st=G.start||'ja';
- sv.push('<span class="once">Start: '+({'ja':'hat gleich zugesagt','mehr→ja':'wollte erst mehr wissen, dann ja'}[st]||'Antwort beim Aufwachen: „'+st.replace(/→/g,' → ')+'“')+'. Einmalige Beobachtung.</span>');
- const st2=G.st;if(st2.choice)sv.push('<span class="once">Nach dem Erfolg: '+(st2.choice=='steine'?'wollte noch sehen, was Fio baut (freiwillige Knobelei)':'ist direkt zum Bericht gegangen')+'. Einmalige Beobachtung, beides ist in Ordnung.</span>');
+ sv.push('<span class="once">Start: '+({'ja':'hat gleich zugesagt','mehr→ja':'wollte erst mehr wissen, dann ja'}[st]||'Antwort beim Aufwachen: „'+st.replace(/→/g,' → ')+'“')+'. Nur einmal gesehen.</span>');
+ const st2=G.st;if(st2.choice)sv.push('<span class="once">Nach dem Erfolg: '+(st2.choice=='steine'?'wollte noch sehen, was Fio baut (freiwillige Knobelei)':'ist direkt zum Bericht gegangen')+'. Nur einmal gesehen, beides ist in Ordnung.</span>');
  if(st2.awayAt)sv.push('<span class="once">Fios Steine '+st2.awayAt+' aufgehoben. Aufhören dürfen ist Teil des Spiels.</span>');
- if(G.kon.echoOk)sv.push('<span class="once">Aufwärmen an der Scheibe: '+G.kon.echoOk+' von '+G.kon.stages.length+' Echo-Etappen selbst zurückgeklopft (Probelauf, zählt nicht).</span>');
+ if(G.kon.echoOk)sv.push('<span class="once">Aufwärmen an der Scheibe: '+G.kon.echoOk+' von '+G.kon.stages.length+' Echo-Etappen selbst zurückgeklopft (zum Aufwärmen, zählt nicht).</span>');
  const mo=A.reduce((s,r)=>s+r.missThenOwn,0),mh=A.reduce((s,r)=>s+r.missThenHelp,0),ms=A.reduce((s,r)=>s+r.misses,0);
  if(ms==0)sv.push('Kein Fehlversuch. Wie das Kind mit Rückschlägen umgeht, war deshalb nicht zu sehen.');
  else sv.push(cnt(mo+mh,'Nach einem Fehlversuch hat es '+mo+'-mal selbst weiterprobiert und '+mh+'-mal zuerst etwas anderes genutzt (Hilfe, kleinere Aufgabe, Partner).'));
@@ -835,19 +867,22 @@ function logbuch(){
  vw.push('<span class="once">Eine Demo von wenigen Minuten zeigt keine Schulstoff-Lücken. Das ist Aufgabe von Teil 2.</span>');
  const dw=[];const pl=n(r=>r.wrong[0]&&r.wrong[0].startsWith('plus'));
  if(pl)dw.push(cnt(pl,'Erste Vermutung: Es kommt immer gleich viel dazu. Eine vernünftige Idee, bei zwei Murmeln stimmt sie sogar.'));
- const p=S.uebers.path;if(p)dw.push('<span class="once">Eigene Angabe des Kindes: „'+{doppelt:'Es ist immer doppelt so viel',nochmal:'Die Zahl noch einmal dazu',probiert:'Ausprobiert und gezählt',kiste:'Mit der Kiste gelegt',weissnicht:'Weiß ich nicht genau'}[p]+'“. Ein Hinweis, keine Messung.</span>');
+ if(G.kon.fullPattern)dw.push('<span class="once">An der Scheibe hat es nicht nur die nächste Zahl geklopft, sondern Fios ganzes Muster mit Pausen und die Fortsetzung dazu.</span>');
+ const p=S.uebers.path;if(p)dw.push('<span class="once">Eigene Angabe des Kindes: „'+{doppelt:'Es ist immer doppelt so viel',nochmal:'Die Zahl noch einmal dazu',probiert:'Ausprobiert und gezählt',kiste:'Mit der Kiste gelegt',weissnicht:'Weiß ich nicht genau'}[p]+'“. Das sagt das Kind selbst. Wie es wirklich gerechnet hat, kann das Spiel nicht sehen.</span>');
+ if(st2.choice=='steine'&&(st2.seeHow||st2.ans31))dw.push('<span class="once">Fios Steine, Muster in den Spalten: '+({'nach 1 Hilfsfrage':'nach einer Hilfsfrage selbst gesehen','nach 2 Hilfsfragen':'nach zwei Hilfsfragen selbst gesehen',told:'mit Hilfsfragen, dann aufgelöst bekommen','allein weiter':'wollte nicht zusammen überlegen'}[st2.seeHow]||'nicht angeschaut')+(st2.ans31?'. Stein 31: erste Antwort „'+({ja:'ja, bestimmt',nein:'nein',zus:'weiß nicht'}[st2.ans31])+'“'+(st2.how31?', dann '+(st2.how31=='told'?'aufgelöst bekommen':'mit Hilfsfragen selbst gesehen'):''):'')+'.</span>');
  if(st2.choice=='steine'){const okN=CFG.steineGaps.filter(n=>st2.ok[n]).length;dw.push('<span class="once">Fios Steine: '+okN+' von '+CFG.steineGaps.length+' Lücken gefüllt'+(st2.help?(st2.asked?', nach eigener Bitte um eine kleinere Stufe':', mit einer kleineren Stufe'):'')+(st2.team?', mit Mira und Tarek überlegt':'')+'. Zusatzrätsel '+CFG.steineBonus+': '+(st2.ok[CFG.steineBonus]?'gelöst':st2.bonusSeen?'versucht':'nicht angefangen')+'. Hier steckt Verdoppeln in einer neuen Form (ein blauer Stein mehr).'+(st2.saw?' Auf „Fällt dir was auf?“ wählte es: „'+st2.saw+'“.':'')+'</span>')}
  const vk=TR.near+TR.quick;dw.push(vk?cnt(vk,'Wahrscheinliche Verklicker: '+vk+' ('+TR.near+'-mal knapp neben einem Ziel getippt, '+TR.quick+'-mal etwas innerhalb von 1,5 Sekunden wieder zurückgenommen). Sie zählen nicht als Fehlversuch. Ob Eile, Feinmotorik oder Ausprobieren dahintersteckt, lässt sich daraus nicht ablesen.'):'<span class="once">Keine wahrscheinlichen Verklicker bemerkt.</span>');
- if(G.kiste.groups.length)dw.push(cnt(G.kiste.groups.length,'Auf der Matte gelegt: '+G.kiste.groups.map(x=>(NAMES[x.k]||x.k)+': '+x.g.join(', ')).join('; ')+'. Beschreibung, keine Wertung.'));
+ if(G.kiste.groups.length)dw.push(cnt(G.kiste.groups.length,'Auf der Matte gelegt: '+G.kiste.groups.map(x=>(NAMES[x.k]||x.k)+': '+x.g.join(', ')).join('; ')+'. Nur beschrieben, nicht bewertet.'));
  const LR=G.li.res;if(LR.length)dw.push(cnt(LR.length,'Fios Lichter („Sind das gleich viele?“): '+LR.map(x=>'Runde '+x.r+': links '+x.L+', rechts '+x.R+(x.how?'; eigene Angabe: '+{gezählt:'gezählt',gruppen:'in Gruppen gesehen',sofort:'einfach gesehen',weissnicht:'weiß nicht'}[x.how]:'')+(x.help?'; nach Fios Häufchen-Hilfe':'')).join(' · ')+'.'));else if(G.li.skipped)dw.push('<span class="once">Fios Lichter aufgehoben.</span>');
  const mine=G.kl.pairs.filter(x=>x.w=='du');dw.push(cnt(mine.length,'An der Klappe selbst ausprobiert: '+mine.length+'-mal'+(mine.length?' ('+new Set(mine.map(x=>x.i)).size+' verschiedene Mengen)':'')+'.'));
  const la=[];const wc=n(r=>r.watchChoice),me=n(r=>r.mode&&!r.watchChoice&&r.mode!='alt'),al=n(r=>r.mode=='alt');
  la.push(cnt(Math.max(wc,al,me>=2?2:me),'„Wie machen wir’s?“ In '+me+' von 3 Szenen selbst angefangen, in '+wc+' den anderen den Vortritt gelassen, in '+al+' abgewechselt. Vortritt lassen kann Vorsicht sein, Höflichkeit oder Lernen durch Zuschauen.'));
+ const ofr=A.filter(r=>r.offerAns);if(ofr.length)la.push(cnt(ofr.length,'Als es mehrmals nicht klappte, fragten Mira oder Tarek: weiter probieren oder zusammen überlegen? Antwort: '+ofr.map(r=>r.offerAns).join(', ')+'. Beides ist in Ordnung.'));
  const pf=n(r=>r.partnerBeforeOwn);if(pf)la.push(cnt(pf,'Hat in '+pf+' von 3 Szenen erst Mira und Tarek probieren lassen, bevor es selbst anfing. Zuschauen ist ein Einstieg, kein Abschreiben.'));
  const hb=n(r=>r.helpBeforeOwn.filter(x=>x!='team').length);if(hb)la.push(cnt(hb,'Hat in '+hb+' von 3 Szenen Dinge im Raum genutzt, bevor es selbst probierte.'));
  const kb=A.reduce((s,r)=>s+r.kianBefore,0),kd=A.reduce((s,r)=>s+r.kianDuring,0);
  la.push(G.qn?cnt(G.qn,'Hat Kian '+G.qn+' Frage'+(G.qn>1?'n':'')+' gestellt'+(kb+kd?' (Kian '+kb+'-mal vor dem ersten eigenen Versuch angesprochen, '+kd+'-mal mittendrin)':'')+'.'):'<span class="once">Hat Kian keine Frage gestellt.</span>');
- if(G.kianGone)la.push('<span class="once">Hat Kian weggeschickt, obwohl er dann für Fragen nicht mehr da war. Einmalige Beobachtung.</span>');
+ if(G.kianGone)la.push('<span class="once">Hat Kian weggeschickt, obwohl er dann für Fragen nicht mehr da war. Nur einmal gesehen.</span>');
  const tm=A.filter(r=>r.team).map(r=>r.team);if(tm.length)la.push(cnt(tm.length,'Gemeinsam mit Mira und Tarek überlegt: '+tm.join('; ')+'. Die Antwort danach hat das Kind selbst gegeben.'));
  const stl=A.filter(r=>r.stall).map(r=>'„'+r.stall+'“');if(stl.length)la.push(cnt(stl.length,'Auf die Frage „Noch Zeit oder steckst du fest?“ antwortete es: '+stl.join(', ')+'.'));
  const pa=[];const fc={};A.map(r=>r.access[0]).filter(Boolean).forEach(f=>fc[f]=(fc[f]||0)+1);
