@@ -1106,6 +1106,17 @@ function logbuch(){
  if(top.length&&top[0].k!='s'&&solvedN)top=[{k:'s',t:'Ihr Kind hat '+solvedN+' von '+NP+' Rätseln selbst gelöst. Niemand hat ihm die Lösung gezeigt.',tip:'Nach einer gelösten Aufgabe fragen: „Wie bist du draufgekommen?“ Und gut zuhören, ohne zu verbessern.',b:''}].concat(top).slice(0,3);
  const tips=top.length?'<ol class="tips">'+top.map(x=>'<li><p class="st">'+x.t+'</p><p class="tp"><b>Probiert diese Woche:</b> '+x.tip+'</p>'+(x.b?'<p class="once">'+x.b.trim().replace(/^\(|\)$/g,'')+'</p>':'')+'</li>').join('')+'</ol>'
   :'<p>In dieser kurzen Runde kam nichts oft genug vor. Darum steht hier keine Vermutung. Das ist eine ehrliche Auskunft, kein schlechtes Zeichen.</p>';
+ /* ---- Lernlandkarte: jedes Rätsel dieses Durchlaufs ist ein Gebiet mit einer Fahne.
+    voll = allein geschafft, halb = mit kleinerem Schritt/Hilfe oder ein Teil davon, leer = diesmal nicht bearbeitet. Keine Gesamtzahl, kein Rot. ---- */
+ const fl3=r=>r.solvedTop?(r.usedStairs?1:2):0;
+ const wOkN=G.wg.res.filter(x=>x&&x.ok).length,wAnz=G.wg.res.some(x=>x&&x.anz);
+ const liOk=L.res.length,stOk=CFG.steineGaps.filter(x=>st2.ok[x]).length;
+ const FL=[['Muster weiterführen','Klopfen',fl3(S.kontakt)],['Eine Regel finden, mit Dingen','Klappe',fl3(S.klappe)],
+  ['Mengen vergleichen','Fios Lichter',liOk?(L.res.every(x=>!x.help)&&liOk>=LIR.length?2:1):0],['Eine Regel finden, mit Zahlen','Übersetzer',fl3(S.uebers)],
+  ['Plus, Minus, Vergleichen','Sonde',wOkN==CFG.wegMaps.length&&!wAnz?2:wOkN?1:0],['Zahlen aus Bausteinen','Fios Steine',stOk==CFG.steineGaps.length&&!st2.help?2:stOk?1:0]];
+ const flag=f=>'<svg viewBox="0 0 30 34" width="30" height="34" style="flex:none" aria-hidden="true"><path d="M5 2V32" stroke="#4f6073" stroke-width="2.4" stroke-linecap="round"/><path d="M6 4H26L21 10L26 16H6Z" fill="'+(f==2?'#1f7a78':'#fff')+'" stroke="#1f7a78" stroke-width="1.6" stroke-linejoin="round"/>'+(f==1?'<path d="M6 4H16V16H6Z" fill="#1f7a78"/>':'')+'</svg>';
+ const FW=['diesmal nicht bearbeitet','mit Hilfe oder einem kleineren Schritt, oder ein Teil davon','allein geschafft'];
+ const karte='<div class="card"><p class="sub">Lernlandkarte · dieser Durchlauf</p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">'+FL.map(x=>'<div style="display:flex;gap:8px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px;background:#f6f3ec">'+flag(x[2])+'<div><b style="font-size:14px">'+x[0]+'</b><div class="hint" style="font-size:12px">'+x[1]+' · '+FW[x[2]]+'</div></div></div>').join('')+'</div><p class="hint">Volle Fahne: in diesem Durchlauf allein geschafft. Halbe Fahne: mit Hilfe, mit einem kleineren Schritt oder ein Teil davon. Leere Fahne: diesmal nicht bearbeitet. Das ist keine Note und kein Vergleich mit anderen Kindern. An einem anderen Tag kann die Karte anders aussehen.</p></div>';
  /* ---- Ausführlich: was in den einzelnen Rätseln passiert ist ---- */
  const sc=(k,title)=>{const r=S[k];if(!r.mode&&!r.skipped)return '<li><b>'+title+':</b> nicht erreicht.</li>';const o=[];
   if(r.conf)o.push('vorher auf „Kriegen wir das hin?“: „'+r.conf+'“');
@@ -1163,7 +1174,7 @@ function logbuch(){
  const dim=(t,l)=>'<div class="dim"><div class="t">'+t+'</div>'+fmt(l)+'</div>';
  return '<p class="sub">Logbuch · Bericht des Kontakt-Teams</p><h2>'+kidLine+'</h2>'+
  '<div class="card">'+say('Mira','„Ohne dich hätten wir das Klopfen nie verstanden.“')+say('Tarek','„Teil 2: Wir suchen Fios Geschwister. Bist du dabei?“')+'</div>'+
- '<div class="card par"><p class="sub">Für Eltern · So arbeitet Ihr Kind</p>'+tips+'<p class="hint">Vermutungen aus etwa zehn Minuten Spiel, kein Urteil und keine Diagnose. Eine Aussage steht hier nur, wenn das Verhalten an mindestens drei Stellen beobachtet werden konnte und sich in mindestens zwei davon gezeigt hat.</p></div>'+
+ karte+'<div class="card par"><p class="sub">Für Eltern · So arbeitet Ihr Kind</p>'+tips+'<p class="hint">Vermutungen aus etwa zehn Minuten Spiel, kein Urteil und keine Diagnose. Eine Aussage steht hier nur, wenn das Verhalten an mindestens drei Stellen beobachtet werden konnte und sich in mindestens zwei davon gezeigt hat.</p></div>'+
  '<p class="sub" style="margin-top:22px">Ausführlich · Was im Spiel passiert ist</p>'+
  '<div class="card"><div class="dim"><div class="t">Die Rätsel der Reihe nach</div><ul>'+scenes.join('')+'</ul></div></div>'+
  '<div class="card">'+dim('Selbstvertrauen',sv)+dim('Vorwissen &amp; Lücken',vw)+dim('Denkweise',dw)+dim('Lernautonomie',la)+dim('Passung',pa)+'<div class="dim"><div class="t">Dafür reicht diese Demo noch nicht</div><ul class="once">'+NO.map(x=>'<li>'+x+'</li>').join('')+'</ul></div></div>'+
